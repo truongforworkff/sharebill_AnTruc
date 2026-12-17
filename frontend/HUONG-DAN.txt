@@ -1,5 +1,5 @@
 CHUNG — THIẾT KẾ HTML SHARE BILL
-Phiên bản giao diện 0.5 · 08/11/2026
+Phiên bản giao diện 0.6 · 17/12/2026
 
 MỞ XEM
 Mở Chung-Mobile.html bằng trình duyệt. File này chứa toàn bộ HTML/CSS/JS,
@@ -9,8 +9,9 @@ giao diện dùng font hệ thống. Tải lại trang để đặt lại dữ l
 BẢN THIẾT KẾ
 - Tên “Chung” là tên tạm để trình bày ý tưởng, chưa phải tên sản phẩm chốt.
 - Bảng màu: indigo #4148BC, nền trắng xám #F7F8FC, tím nhạt #E3E6FF,
-  cam đất cho khoản nợ. Số tiền rõ, 4 mục điều hướng dưới.
-- Màn hình: Tổng quan / Quỹ nhóm / Công nợ / Hoạt động.
+  cam đất cho khoản nợ. Số tiền rõ, thanh dưới: Nhóm / Tạo nhóm / Với từng người.
+- Trang chủ: danh sách nhóm. Tạo nhóm ở chính giữa, lưu xong mở nhóm mới.
+- Trong nhóm: Tổng quan / Quỹ / Công nợ / Hoạt động. Nút Nhóm về danh sách.
 - Thêm bill: ảnh tùy chọn, số tiền, chọn người, nguồn tiền, xem trước, ghi nhận.
 - Có thể quay lại sửa phần chia trước khi xác nhận.
 - Thanh toán: số tiền một phần/toàn bộ, nội dung chuyển khoản, ảnh minh chứng,
@@ -21,7 +22,7 @@ BẢN THIẾT KẾ
   đang minh họa UX; không thay thế quyết định duyệt FRS.
 
 BỔ SUNG BẮT BUỘC TRONG FRS 0.3
-- Chạm tên nhóm ở đầu màn hình: một tài khoản tham gia 3 nhóm (6/8/10 người).
+- Trang chủ hoặc chạm tên nhóm để đổi: một tài khoản tham gia 3 nhóm (6/8/10 người).
   Quỹ, bill, công nợ, kỳ chốt và phản hồi độc lập; chuyển lại vẫn giữ dữ liệu.
   Đây là các nhóm mẫu đã tham gia, chưa có đăng nhập hoặc gia nhập nhóm thật.
 - Công nợ: nợ ai, ai nợ mình; tổng nợ và tổng cần thu độc lập với số dư ròng.
@@ -68,9 +69,9 @@ money.js: phép chia và bù trừ. flows.js: kỳ, quy ước, phản hồi, li
 Kiểm tra nhiều nhóm: node tests/groups.test.cjs. groups.js quản lý ngữ cảnh nhóm mẫu.
 
 CÔNG NỢ XUYÊN NHÓM
-Chọn “Với từng người” ở đầu màn hình, rồi chọn Huy để xem ví dụ 3 nhóm chung.
+Chọn “Với từng người” ở thanh dưới, rồi chọn Huy để xem ví dụ 3 nhóm chung.
 Bạn nợ Huy 120.000đ; Huy nợ bạn 130.000đ; chênh lệch Huy nợ bạn 10.000đ.
-Mở từng nhóm từ chi tiết, hoặc chọn “Theo nhóm” để về nhóm đang xem.
+Mở từng nhóm từ chi tiết, hoặc chọn “Nhóm” để về danh sách.
 Ghép người bằng mã tài khoản mẫu, không theo tên. Tổng hợp không tự tất toán.
 
 THIẾT KẾ ANIMATE UI (0.4)

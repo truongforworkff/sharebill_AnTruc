@@ -111,6 +111,7 @@ class _HomePageState extends State<HomePage> {
   String? groupId, actor, loadError, recovered;
   final scrollController = ScrollController();
   int tab = 0;
+  bool showGroups = true;
 
   @override
   void dispose() {
@@ -210,6 +211,7 @@ class _HomePageState extends State<HomePage> {
       groupId = created.id;
       actor = created.treasurer;
       tab = 0;
+      showGroups = false;
       await load();
     });
   }
@@ -518,7 +520,12 @@ class _HomePageState extends State<HomePage> {
     ];
   }
 
-  void myGroups() {
+  void myGroups() => setState(() {
+    resetScroll();
+    showGroups = true;
+  });
+
+  Widget groupList() {
     final current = group!.members.firstWhere((m) => m.id == actor);
     final rows = <({BillGroup group, Member me})>[];
     for (final g in groups) {
@@ -529,32 +536,35 @@ class _HomePageState extends State<HomePage> {
                 .firstOrNull;
       if (me != null) rows.add((group: g, me: me));
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Nhóm của tôi')),
-          body: ListView(
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: RefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            controller: scrollController,
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                '${rows.length} nhóm · ${current.name}',
-                style: Theme.of(context).textTheme.titleLarge,
+                'Nhóm của bạn',
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const Text('Công nợ và quỹ được giữ riêng trong từng nhóm.'),
+              const SizedBox(height: 8),
+              Text('${rows.length} nhóm · Chọn nhóm để xem bill và công nợ.'),
+              const SizedBox(height: 20),
               ...rows.map(
                 (r) => Card(
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
-                    onTap: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        groupId = r.group.id;
-                        actor = r.me.id;
-                        tab = 0;
-                        resetScroll();
-                      });
-                    },
+                    onTap: busy
+                        ? null
+                        : () => setState(() {
+                            resetScroll();
+                            groupId = r.group.id;
+                            actor = r.me.id;
+                            tab = 0;
+                            showGroups = false;
+                          }),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -566,16 +576,9 @@ class _HomePageState extends State<HomePage> {
                             subtitle: Text(
                               '${r.group.members.length} thành viên · ${r.me.id == r.group.treasurer ? 'Quản lý / thủ quỹ' : 'Thành viên'}',
                             ),
-                            trailing: Icon(
-                              r.group.id == groupId
-                                  ? Icons.check_circle
-                                  : Icons.chevron_right,
-                            ),
+                            trailing: const Icon(Icons.chevron_right),
                           ),
                           totals(r.group, r.me.id),
-                          Text(
-                            'Quỹ khả dụng: ${money(r.group.balances.available)}',
-                          ),
                         ],
                       ),
                     ),
@@ -657,6 +660,7 @@ class _HomePageState extends State<HomePage> {
                                   actor = r.group.members
                                       .firstWhere((m) => m.accountId == account)
                                       .id;
+                                  showGroups = false;
                                   tab = 2;
                                   resetScroll();
                                 });
@@ -691,274 +695,349 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final g = group;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'chung.',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Thông báo',
-            icon: const NotificationSticker(
-              kind: NoticeKind.reminder,
-              size: 36,
-              decorative: true,
-            ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => NotificationsPage(
-                  notices:
-                      g?.notifications
-                          .map((n) => Map<String, dynamic>.from(n as Map))
-                          .toList() ??
-                      const [],
+    return PopScope(
+      canPop: showGroups,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) myGroups();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: showGroups
+              ? null
+              : IconButton(
+                  tooltip: 'Về danh sách nhóm',
+                  onPressed: myGroups,
+                  icon: const Icon(Icons.arrow_back),
                 ),
-              ),
-            ),
+          title: const Text(
+            'chung.',
+            style: TextStyle(fontWeight: FontWeight.w800),
           ),
-          IconButton(
-            onPressed: () => addGroup(),
-            icon: const Icon(Icons.group_add_outlined),
-            tooltip: 'Tạo nhóm',
-          ),
-          if (g != null)
-            PopupMenuButton<String>(
-              tooltip: 'Đổi vai thử nghiệm',
-              onSelected: (v) => setState(() => actor = v),
-              itemBuilder: (_) => g.members
-                  .map(
-                    (m) => PopupMenuItem(
-                      value: m.id,
-                      child: Text('Thử vai ${m.name}'),
+          actions: [
+            if (!showGroups)
+              IconButton(
+                tooltip: 'Thông báo',
+                icon: const NotificationSticker(
+                  kind: NoticeKind.reminder,
+                  size: 36,
+                  decorative: true,
+                ),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => NotificationsPage(
+                      notices:
+                          g?.notifications
+                              .map((n) => Map<String, dynamic>.from(n as Map))
+                              .toList() ??
+                          const [],
                     ),
-                  )
-                  .toList(),
-            ),
-        ],
-      ),
-      bottomNavigationBar: g == null
-          ? null
-          : NavigationBar(
-              selectedIndex: tab,
-              onDestinationSelected: (v) => setState(() {
-                tab = v;
-                resetScroll();
-              }),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  label: 'Tổng quan',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.account_balance_wallet_outlined),
-                  label: 'Quỹ',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.swap_horiz),
-                  label: 'Công nợ',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.history),
-                  label: 'Hoạt động',
-                ),
-              ],
-            ),
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : loadError != null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(loadError!),
-                  FilledButton(onPressed: load, child: const Text('Thử lại')),
-                ],
-              ),
-            )
-          : g == null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Chung cuộc vui. Rõ chuyện tiền.'),
-                  FilledButton(
-                    onPressed: () => addGroup(),
-                    child: const Text('Tạo nhóm đầu tiên'),
                   ),
-                  TextButton(
-                    onPressed: () => run(() async {
-                      for (final sample in demoGroups()) {
-                        await widget.repository.create(sample);
-                      }
-                      await load();
-                    }),
-                    child: const Text('Khám phá 3 nhóm mẫu'),
-                  ),
-                ],
+                ),
               ),
-            )
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: AbsorbPointer(
-                  absorbing: busy,
-                  child: RefreshIndicator(
-                    onRefresh: load,
-                    child: ListView(
-                      controller: scrollController,
-                      padding: const EdgeInsets.all(20),
+            if (g != null)
+              PopupMenuButton<String>(
+                tooltip: 'Đổi vai thử nghiệm',
+                onSelected: (v) => setState(() => actor = v),
+                itemBuilder: (_) => g.members
+                    .map(
+                      (m) => PopupMenuItem(
+                        value: m.id,
+                        child: Text('Thử vai ${m.name}'),
+                      ),
+                    )
+                    .toList(),
+              ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              border: const Border(top: BorderSide(color: Color(0xffe3e6ef))),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: loading || busy ? null : myGroups,
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        DropdownButtonFormField<String>(
-                          key: ValueKey(groupId),
-                          initialValue: groupId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Nhóm đang xem',
-                          ),
-                          items: groups
-                              .map(
-                                (x) => DropdownMenuItem(
-                                  value: x.id,
-                                  child: Text(
-                                    x.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (id) => setState(() {
-                            resetScroll();
-                            final account = group!.members
-                                .firstWhere((m) => m.id == actor)
-                                .accountId;
-                            groupId = id;
-                            actor =
-                                group!.members
-                                    .where(
-                                      (m) =>
-                                          account != null &&
-                                          m.accountId == account,
-                                    )
-                                    .firstOrNull
-                                    ?.id ??
-                                group!.treasurer;
-                          }),
-                        ),
-                        TextButton.icon(
-                          onPressed: myGroups,
-                          icon: const Icon(Icons.groups_outlined),
-                          label: const Text(
-                            'Nhóm của tôi · Xem công nợ từng nhóm',
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            'BẢN THỬ NGHIỆM · Vai ${g.memberName(actor!)} · Lưu trên máy',
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                        ),
-                        if (tab == 0) ...[
-                          Text(
-                            'Chuyện tiền của nhóm',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          Card(
-                            color: const Color(0xff4148bc),
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Quỹ chung khả dụng',
-                                    style: TextStyle(color: Colors.white70),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  FittedBox(
-                                    child: Text(
-                                      money(g.balances.available),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 34,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          totals(g, actor!),
-                          const SizedBox(height: 12),
-                          FilledButton.icon(
-                            onPressed: expense,
-                            icon: const Icon(Icons.add),
-                            label: const Text('Thêm bill'),
-                          ),
-                          TextButton(
-                            onPressed: contactView,
-                            child: const Text('Với từng người · Tất cả nhóm →'),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: membersPage,
-                            icon: const Icon(Icons.group_outlined),
-                            label: Text(
-                              'Cả nhóm · ${g.members.length} người · Lời mời',
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WorkflowPage(
-                                    repository: widget.repository,
-                                    groupId: g.id,
-                                    actor: actor!,
-                                  ),
-                                ),
-                              );
-                              await load();
-                            },
-                            child: const Text(
-                              'Chốt kỳ · Quy ước · Phản hồi · Nhắc tiền',
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          const Text(
-                            'Khoản chi gần đây',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          ...g.entries.reversed
-                              .take(5)
-                              .map((e) => entryTile(e)),
-                        ] else if (tab == 1)
-                          ...fundWidgets()
-                        else if (tab == 2) ...[
-                          ...debtWidgets(g, actor!),
-                          OutlinedButton(
-                            onPressed: contactView,
-                            child: const Text('Công nợ xuyên nhóm'),
-                          ),
-                        ] else
-                          ...g.entries.reversed.map((e) => entryTile(e)),
-                        const SizedBox(height: 24),
-                        const Text(
-                          'Chưa kết nối ngân hàng. Đổi vai chỉ để thử xác nhận trên thiết bị này.',
-                          style: TextStyle(fontSize: 12, color: Colors.black54),
-                        ),
+                        Icon(Icons.groups_outlined),
+                        SizedBox(height: 4),
+                        Text('Nhóm'),
                       ],
                     ),
                   ),
                 ),
-              ),
+                Expanded(
+                  child: TextButton(
+                    onPressed: loading || busy || loadError != null
+                        ? null
+                        : () => addGroup(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            Icons.add,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text('Tạo nhóm'),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TextButton(
+                    onPressed: loading || busy || g == null
+                        ? null
+                        : contactView,
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.swap_horiz),
+                        SizedBox(height: 4),
+                        Text('Với từng người', textAlign: TextAlign.center),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
+          ),
+        ),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : loadError != null
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(loadError!),
+                    FilledButton(onPressed: load, child: const Text('Thử lại')),
+                  ],
+                ),
+              )
+            : g == null
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Bạn chưa có nhóm nào'),
+                    FilledButton(
+                      onPressed: () => addGroup(),
+                      child: const Text('Tạo nhóm đầu tiên'),
+                    ),
+                    TextButton(
+                      onPressed: () => run(() async {
+                        for (final sample in demoGroups()) {
+                          await widget.repository.create(sample);
+                        }
+                        await load();
+                      }),
+                      child: const Text('Khám phá 3 nhóm mẫu'),
+                    ),
+                  ],
+                ),
+              )
+            : showGroups
+            ? groupList()
+            : Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: AbsorbPointer(
+                    absorbing: busy,
+                    child: RefreshIndicator(
+                      onRefresh: load,
+                      child: ListView(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(20),
+                        children: [
+                          DropdownButtonFormField<String>(
+                            key: ValueKey(groupId),
+                            initialValue: groupId,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Nhóm đang xem',
+                            ),
+                            items: groups
+                                .map(
+                                  (x) => DropdownMenuItem(
+                                    value: x.id,
+                                    child: Text(
+                                      x.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (id) => setState(() {
+                              resetScroll();
+                              final account = group!.members
+                                  .firstWhere((m) => m.id == actor)
+                                  .accountId;
+                              groupId = id;
+                              actor =
+                                  group!.members
+                                      .where(
+                                        (m) =>
+                                            account != null &&
+                                            m.accountId == account,
+                                      )
+                                      .firstOrNull
+                                      ?.id ??
+                                  group!.treasurer;
+                            }),
+                          ),
+                          const SizedBox(height: 12),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final (index, label) in const [
+                                  'Tổng quan',
+                                  'Quỹ',
+                                  'Công nợ',
+                                  'Hoạt động',
+                                ].indexed)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: ChoiceChip(
+                                      label: Text(label),
+                                      selected: tab == index,
+                                      showCheckmark: false,
+                                      onSelected: (_) => setState(() {
+                                        tab = index;
+                                        resetScroll();
+                                      }),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              'BẢN THỬ NGHIỆM · Vai ${g.memberName(actor!)} · Lưu trên máy',
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                          if (tab == 0) ...[
+                            Text(
+                              'Chuyện tiền của nhóm',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            Card(
+                              color: const Color(0xff4148bc),
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Quỹ chung khả dụng',
+                                      style: TextStyle(color: Colors.white70),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    FittedBox(
+                                      child: Text(
+                                        money(g.balances.available),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            totals(g, actor!),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              onPressed: expense,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Thêm bill'),
+                            ),
+                            TextButton(
+                              onPressed: contactView,
+                              child: const Text(
+                                'Với từng người · Tất cả nhóm →',
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: membersPage,
+                              icon: const Icon(Icons.group_outlined),
+                              label: Text(
+                                'Cả nhóm · ${g.members.length} người · Lời mời',
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => WorkflowPage(
+                                      repository: widget.repository,
+                                      groupId: g.id,
+                                      actor: actor!,
+                                    ),
+                                  ),
+                                );
+                                await load();
+                              },
+                              child: const Text(
+                                'Chốt kỳ · Quy ước · Phản hồi · Nhắc tiền',
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Khoản chi gần đây',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            ...g.entries.reversed
+                                .take(5)
+                                .map((e) => entryTile(e)),
+                          ] else if (tab == 1)
+                            ...fundWidgets()
+                          else if (tab == 2) ...[
+                            ...debtWidgets(g, actor!),
+                            OutlinedButton(
+                              onPressed: contactView,
+                              child: const Text('Công nợ xuyên nhóm'),
+                            ),
+                          ] else
+                            ...g.entries.reversed.map((e) => entryTile(e)),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'Chưa kết nối ngân hàng. Đổi vai chỉ để thử xác nhận trên thiết bị này.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+      ),
     );
   }
 }

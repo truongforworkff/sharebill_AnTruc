@@ -1,7 +1,7 @@
 // shortcut: nhóm và tư cách thành viên là dữ liệu mẫu trong phiên; cần backend kiểm tra membership khi dùng thật.
 let activeGroupId='friends';
 function captureGroup(){return {names,bills,payments,deposits,refunded,pendingContributions,fundEvents,policy,proposal,period,closedPeriods,feedback,notifications,notificationEnabled,invitation,policyHistory,feedbackSequence};}
-function sampleGroup(memberNames,amount,payer,title,cash){return {names:memberNames,bills:[{id:1,title,amount,payer,ids:[0,1,2],source:'personal',date:'Hôm nay',icon:'food'}],payments:[],deposits:cash,refunded:0,pendingContributions:[],fundEvents:[],policy:{version:1,frequency:'weekly',netting:true},proposal:null,period:{number:1,start:'2026-11-02',frequency:'weekly',opening:memberNames.map(()=>0),openingFund:{cash,owed:0,available:cash}},closedPeriods:[],feedback:[],notifications:[],notificationEnabled:true,invitation:{status:'active',attendance:false},policyHistory:[],feedbackSequence:0};}
+function sampleGroup(memberNames,amount=0,payer=0,title='',cash=0){return {names:memberNames,bills:amount?[{id:1,title,amount,payer,ids:[0,1,2],source:'personal',date:'Hôm nay',icon:'food'}]:[],payments:[],deposits:cash,refunded:0,pendingContributions:[],fundEvents:[],policy:{version:1,frequency:'weekly',netting:true},proposal:null,period:{number:1,start:'2026-11-02',frequency:'weekly',opening:memberNames.map(()=>0),openingFund:{cash,owed:0,available:cash}},closedPeriods:[],feedback:[],notifications:[],notificationEnabled:true,invitation:{status:'active',attendance:false},policyHistory:[],feedbackSequence:0};}
 const groups=[
  {id:'friends',name:groupName,kind:'Nhóm bạn',memberIds:['me','binh','an','chi','dung','ha','linh','huy'],state:captureGroup()},
  {id:'office',name:'Ăn trưa văn phòng',kind:'Đồng nghiệp',memberIds:['me','nam','mai','huy','lan','phuc'],state:sampleGroup(['Bạn','Nam','Mai','Huy','Lan','Phúc'],360000,1,'Cơm trưa thứ Sáu',1200000)},
@@ -22,9 +22,31 @@ function contactDetail(id){
  const net=c.receive-c.owe;
  show(`<h2 class="sheet-title">Bạn & ${esc(c.name)}</h2><p class="sheet-sub">Công nợ trên ${c.groups.length} nhóm chung</p>${contactTotals(c.owe,c.receive)}<div class="net-contact"><small>Chênh lệch tổng hợp</small><strong>${net>0?c.name+' nợ bạn':net<0?'Bạn nợ '+c.name:'Hai chiều bằng nhau'}${net?' '+fmt(Math.abs(net)):''}</strong><p>Đây là số tham khảo sau đối trừ hai chiều, chưa phải giao dịch tất toán.</p></div><h3 class="section-heading">Chi tiết theo nhóm</h3>${c.groups.map(g=>`<button class="group-option" data-action="contact-group" data-id="${g.id}"><span class="group-option-top"><strong>${esc(g.name)}</strong><span>Mở nhóm →</span></span><span class="group-money"><span>Bạn nợ <b class="orange">${fmt(g.owe)}</b></span><span>${esc(c.name)} nợ bạn <b>${fmt(g.receive)}</b></span></span></button>`).join('')}<div class="note">Tổng hợp không sửa sổ của các nhóm. Thanh toán được ghi nhận trong nhóm tương ứng để tránh trừ tiền hai lần.</div>`);
 }
-function groupPicker(){
+function groupsPage(){
  groups.find(g=>g.id===activeGroupId).state=captureGroup();
- show(`<h2 class="sheet-title">Nhóm của bạn</h2><p class="sheet-sub">Một tài khoản · Đã tham gia ${groups.length} nhóm</p>${groups.map(g=>{const s=g.state,t=Money.personalDebts(s.bills,s.payments,s.names.length,0);return `<button class="group-option ${g.id===activeGroupId?'active':''}" data-action="switch-group" data-id="${g.id}" aria-pressed="${g.id===activeGroupId}"><span class="group-option-top"><strong>${esc(g.name)}</strong><span>${g.id===activeGroupId?'✓ Đang xem':'Mở →'}</span></span><small>${s.names.length} thành viên · ${g.kind} · Đã tham gia</small><span class="group-money"><span>Nợ <b class="orange">${fmt(t.owe)}</b></span><span>Cần thu <b>${fmt(t.receive)}</b></span></span></button>`;}).join('')}<div class="note">Bill, quỹ, công nợ và quy ước được giữ riêng cho từng nhóm. Không tự bù trừ tiền giữa các nhóm, kể cả khi có cùng thành viên.</div>`);
+ return `<div class="page-title groups-title"><p class="section-eyebrow">CHUNG CUỘC VUI</p><h2>Nhóm của bạn</h2><p class="sub">${groups.length} nhóm · Chọn nhóm để xem bill và công nợ.</p></div>${groups.map(g=>{const s=g.state,t=Money.personalDebts(s.bills,s.payments,s.names.length,0);return `<button class="group-option" data-action="switch-group" data-id="${g.id}"><span class="group-option-top"><span class="group-avatar">${esc(g.name[0])}</span><strong>${esc(g.name)}</strong><span aria-hidden="true">→</span></span><small>${s.names.length} thành viên · ${esc(g.kind)}</small><span class="group-money"><span>Tổng nợ <b class="orange">${fmt(t.owe)}</b></span><span>Tổng cần thu <b>${fmt(t.receive)}</b></span></span></button>`;}).join('')}`;
+}
+function createGroup(groupLabel,people){
+ const label=groupLabel.trim(),memberNames=people.split('\n').map(n=>n.trim()).filter(Boolean);
+ if(!label||label.length>80)throw Error('Nhập tên nhóm từ 1 đến 80 ký tự.');
+ if(memberNames.length<2)throw Error('Cần ít nhất hai thành viên.');
+ if(memberNames.some(n=>n.length>60))throw Error('Tên thành viên tối đa 60 ký tự.');
+ const id='group-'+crypto.randomUUID();
+ const members=memberNames.map((name,i)=>({id:id+':member:'+i,name,accountId:i===0?'me':null}));
+ const state=sampleGroup(memberNames);
+ state.period.start=new Date().toISOString().slice(0,10);
+ const g={id,name:label,kind:'Nhóm của bạn',memberIds:members.map(m=>m.accountId||'guest:'+m.id),state,access:{groupId:id,leaderId:members[0].id,members,links:[],requests:[],audit:[]}};
+ groups.push(g);
+ switchGroup(id);
+ return g;
+}
+function createGroupForm(){
+ show(`<h2 class="sheet-title">Tạo nhóm</h2><p class="sheet-sub">Thêm hội bạn, bắt đầu một cuộc vui.</p><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Người đầu tiên là bạn và quản lý nhóm mẫu. Tên có thể trùng.</p><p class="error" id="group-error" role="alert"></p><button class="primary" type="submit">Tạo nhóm</button><button class="secondary spaced" type="button" data-action="close">Để sau</button></form>`);
+ $('#create-group-form').onsubmit=e=>{
+  e.preventDefault();
+  try{createGroup(e.target.elements.namedItem('groupName').value,e.target.elements.namedItem('people').value);toast('Đã tạo nhóm. Thêm bill đầu tiên nhé!');}
+  catch(error){$('#group-error').textContent=error.message;}
+ };
 }
 function switchGroup(id){
  const next=groups.find(g=>g.id===id);if(!next)return;
@@ -35,6 +57,6 @@ function switchGroup(id){
  $('.group-picker small').textContent=names.length+' thành viên · Đổi nhóm ('+groups.length+')';
  close();go('home');toast('Đang xem '+groupName);
 }
-Object.assign(actions,{contacts:()=>go('contacts'),'contact-detail':b=>contactDetail(b.dataset.id),'contact-group':b=>{switchGroup(b.dataset.id);go('debts');},groups:groupPicker,'switch-group':b=>switchGroup(b.dataset.id)});
+Object.assign(actions,{contacts:()=>go('contacts'),'contact-detail':b=>contactDetail(b.dataset.id),'contact-group':b=>{switchGroup(b.dataset.id);go('debts');},groups:()=>go('groups'),'create-group':createGroupForm,'switch-group':b=>switchGroup(b.dataset.id)});
 
 render();

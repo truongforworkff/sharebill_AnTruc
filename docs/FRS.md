@@ -1,6 +1,6 @@
 # Đặc tả yêu cầu chức năng Share Bill
 
-Phiên bản 0.5 · Ngày 12 tháng 11 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
+Phiên bản 0.6 · Ngày 17 tháng 12 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
 
 Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. Tài liệu được chia thành các phân hệ độc lập để bổ sung chức năng mà vẫn theo dõi được tác động đến quy tắc, dữ liệu và nghiệm thu. Mỗi yêu cầu có một mã cố định; phiên bản này bổ sung phạm vi bắt buộc theo xác nhận của chủ sản phẩm. Bản thiết kế HTML dùng để duyệt trải nghiệm, không phải ứng dụng vận hành thật.
 
@@ -24,7 +24,7 @@ Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. T
 | M01–M10 | Phân hệ chức năng; bổ sung phân hệ mới bằng mã tiếp theo |
 | FR01–FR19 | Yêu cầu chức năng; giữ mã cũ khi đổi vị trí hoặc đổi tên |
 | BR01–BR18 | Quy tắc nghiệp vụ dùng chung |
-| AT01–AT49 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
+| AT01–AT51 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
 | Q01–Q15 | Câu hỏi chưa có quyết định |
 
 Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. “Bắt buộc” nghĩa là phải có trong sản phẩm, không phải đã triển khai hoặc đã chốt mọi quy tắc. FR14–FR19 và các chức năng nền tảng là bắt buộc; FR04 tự đọc tiền từ ảnh và tính phần chia ngay đã được xác nhận ngày 12/11/2026; cách tích hợp ngân hàng ở FR13 vẫn cần quyết định kỹ thuật/phạm vi cụ thể. Các mốc triển khai chưa được ấn định. Ý tưởng khảo sát về người đến muộn, được mời hoặc chia quỹ khi rời nhóm không tự trở thành yêu cầu đã duyệt.
@@ -38,6 +38,7 @@ Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. �
 | 0.3 | Bổ sung FR14–19, công nợ theo người và nhiều nhóm; cập nhật bản HTML |
 | 0.4 | Link riêng xem nhóm không tài khoản; link chung trưởng nhóm duyệt; liên kết hồ sơ giữ lịch sử; AT39–44 |
 | 0.5 | FR04 bắt buộc đọc tiền từ ảnh và tính chia ngay; xử lý tổng tiền mơ hồ, sửa tay, OCR lỗi; sửa BR06 cho ứng trước khi thiếu quỹ; AT45–50 |
+| 0.6 | Trang chủ là danh sách nhóm; nút Tạo nhóm ở giữa thanh điều hướng; các mục tiền nằm trong chi tiết nhóm; AT51 |
 
 ## 2 Tổng quan và phạm vi
 
@@ -122,7 +123,7 @@ Luồng liên kết chính: M01 xác định thành viên → M02 ghi bill → M
 
 **Hành vi bắt buộc:**
 - **FR01:** Tách hồ sơ thành viên khỏi tài khoản. Membership ID cố định tồn tại trước khi người đó đăng ký; User ID có thể rỗng. Bill, phần chia và công nợ tham chiếu Membership ID. Khách có link riêng được xem dữ liệu của nhóm như thành viên có tài khoản theo FR18 và BR17.
-- **FR02:** Một tài khoản được tham gia nhiều nhóm. Danh sách “Nhóm của bạn” hiển thị tên, số thành viên, trạng thái tham gia, tổng nợ và tổng cần thu của chính người dùng trong từng nhóm. Chạm nhóm để đổi ngữ cảnh; tên nhóm đang xem luôn hiển thị ở đầu màn hình.
+- **FR02:** Một tài khoản được tham gia nhiều nhóm. Trang chủ mặc định là danh sách nhóm, không hiển thị dashboard của nhóm đang chọn. Thanh điều hướng chính gồm Nhóm, Tạo nhóm ở chính giữa và Với từng người. Tạo nhóm mở form tên nhóm và thành viên; lưu thành công mở nhóm mới, hủy không tạo dữ liệu. Khi chưa có nhóm vẫn có nút tạo nhóm. Danh sách “Nhóm của bạn” hiển thị tên, số thành viên, trạng thái tham gia, tổng nợ và tổng cần thu của chính người dùng trong từng nhóm. Chạm nhóm để đổi ngữ cảnh; tên nhóm đang xem luôn hiển thị ở đầu màn hình. Các mục Tổng quan, Quỹ, Công nợ và Hoạt động nằm trong chi tiết nhóm; nút Nhóm đưa về danh sách.
 - Mỗi nhóm có thành viên, vai trò, quỹ, bill, công nợ, kỳ chốt, phản hồi và quy ước riêng. Cùng một người có thể có vai trò khác nhau trong mỗi nhóm. Không tự bù trừ nợ hoặc dùng quỹ chéo nhóm.
 - Link riêng gắn chính xác Group ID và Membership ID, cho xem không cần tài khoản. Link chung chỉ tạo yêu cầu chờ; trưởng nhóm duyệt gắn vào hồ sơ chưa liên kết hoặc tạo người mới, không ghép theo tên. Tham gia nhóm mới không thay thế hoặc xóa tư cách thành viên nhóm cũ; yêu cầu tham gia lặp không tạo membership trùng.
 - Đổi nhóm không mất dữ liệu đã ghi nhận; mọi truy cập và giao dịch phải kiểm tra membership của đúng nhóm trên server. Bản HTML minh họa 3 nhóm đã tham gia; chưa triển khai gia nhập nhóm thật.
@@ -515,6 +516,7 @@ Không lấy số dư nhập trực tiếp làm nguồn sự thật. Có thể l
 | AT48 | Người dùng sửa tiền khi ảnh đang đọc hoặc rời màn hình | Kết quả đến muộn không ghi đè số đã sửa, không tạo khoản và không lỗi màn hình |
 | AT49 | OCR lỗi, quá thời gian, ảnh thay/bỏ hoặc đổi người tham gia | Giữ ảnh khi đọc lỗi, cho nhập tay; không dùng số cũ của ảnh đã bỏ; tính lại phần chia khi đổi người |
 | AT50 | Quỹ rỗng hoặc thiếu tiền, một thành viên trả trước cho cả nhóm | Lưu bill, ghi quỹ cần hoàn người ứng; tiền thực có giữ nguyên, phần thiếu hiện rõ; chi trực tiếp/hoàn vượt tiền bị chặn kể cả khi xác nhận muộn |
+| AT51 | Mở ứng dụng, tạo nhóm từ nút giữa, chuyển nhóm và quay về trang chủ | Mặc định thấy danh sách nhóm; form tạo nhóm hoạt động cả khi chưa có nhóm, hủy không tạo dữ liệu; nhóm mới có sổ/quỹ rỗng; chọn nhóm mở 4 mục nội bộ; quay về danh sách vẫn giữ riêng bill và công nợ |
 
 
 ## 8 Câu hỏi và quyết định còn mở
@@ -591,3 +593,7 @@ Các chức năng ngân hàng, OCR, định danh và đồng bộ nhiều thiế
 Chọn nhóm → Thêm khoản chi → Chọn ảnh bill. Android dùng mô hình ML Kit đóng gói trong APK; iOS dùng Apple Vision; Flutter web xử lý bằng Tesseract trong trình duyệt và cần mạng tải bộ đọc/mô hình lần đầu. Ảnh không gửi tới dịch vụ OCR. Bản HTML độc lập trong frontend vẫn là bản mẫu cũ.
 
 Tự điền tổng VND rõ ràng và tính phần chia; không suy ra người tham gia hay người trả từ tên trên ảnh. Giữ quy tắc đủ thành viên dùng quỹ, đi một phần nhóm dùng công nợ cá nhân. Nhập/sửa/chọn tổng rồi chốt là hành động ghi sổ; ảnh trả nợ/nộp quỹ vẫn cần luồng xác nhận riêng. Không hỗ trợ tự phát hiện giao dịch ngân hàng, đọc chi tiết từng món hay xác minh ngân hàng.
+
+### 10.2 Điều hướng danh sách nhóm (17/12/2026)
+
+HTML và Flutter mở danh sách nhóm mặc định. Nút Tạo nhóm nằm giữa thanh điều hướng dưới, bên cạnh Nhóm và Với từng người. Các màn Tổng quan / Quỹ / Công nợ / Hoạt động chỉ xuất hiện khi mở một nhóm. HTML giữ nhóm mới trong phiên; Flutter lưu nhóm mới trên thiết bị. Bản Word 0.4 chưa bao gồm thay đổi này.

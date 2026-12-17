@@ -18,7 +18,7 @@ const context = vm.createContext({
   assert, document, Money: require('../money.js'),
   setTimeout: () => 0, clearTimeout() {},
 });
-for (const file of ['flows.js', 'app.js']) {
+for (const file of ['flows.js', 'app.js', 'groups.js']) {
   vm.runInContext(fs.readFileSync(require.resolve('../' + file), 'utf8'), context);
 }
 vm.runInContext(`

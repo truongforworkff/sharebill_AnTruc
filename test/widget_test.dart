@@ -24,6 +24,10 @@ void main() {
     });
     await tester.pumpWidget(ShareBillApp(repository: repo));
     await tester.pumpAndSettle();
+    expect(find.text('Nhóm của bạn'), findsOneWidget);
+    expect(find.text('Chuyện tiền của nhóm'), findsNothing);
+    await tester.tap(find.text('Hội ăn ngon • dữ liệu mẫu'));
+    await tester.pumpAndSettle();
     expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
     expect(find.text('Tổng nợ'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -36,11 +40,9 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    final groupButton = find.text('Nhóm của tôi · Xem công nợ từng nhóm');
-    await tester.ensureVisible(groupButton);
-    await tester.tap(groupButton);
+    await tester.tap(find.text('Nhóm'));
     await tester.pumpAndSettle();
-    expect(find.text('Nhóm của tôi'), findsOneWidget);
+    expect(find.text('Nhóm của bạn'), findsOneWidget);
     final office = find.text('Ăn trưa văn phòng');
     await tester.ensureVisible(office);
     await tester.tap(office);
@@ -58,4 +60,53 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
   });
+
+  testWidgets(
+    'Center create button works from empty home and preserves groups',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final db = (await tester.runAsync(
+        () => databaseFactoryMemory.openDatabase('create-group'),
+      ))!;
+      final repo = BillRepository(db);
+      await tester.pumpWidget(ShareBillApp(repository: repo));
+      await tester.pumpAndSettle();
+      final center = find.text('Tạo nhóm');
+      expect(tester.getCenter(center).dx, closeTo(160, 1));
+      await tester.tap(center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(await tester.runAsync(repo.groups), isEmpty);
+      await tester.tap(center);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Hội ăn trưa');
+      await tester.tap(find.widgetWithText(FilledButton, 'Tạo nhóm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hội ăn trưa'), findsOneWidget);
+      expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Nhóm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhóm của bạn'), findsOneWidget);
+      expect(find.text('Hội ăn trưa'), findsOneWidget);
+      expect(find.text('Chuyện tiền của nhóm'), findsNothing);
+      final saved = (await tester.runAsync(repo.groups))!;
+      expect(saved.single.name, 'Hội ăn trưa');
+      expect(saved.single.entries, isEmpty);
+      expect(saved.single.balances.cash, 0);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(ShareBillApp(repository: repo));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhóm của bạn'), findsOneWidget);
+      expect(find.text('Hội ăn trưa'), findsOneWidget);
+      expect(find.text('Chuyện tiền của nhóm'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(db.close);
+    },
+  );
 }

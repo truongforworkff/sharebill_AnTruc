@@ -10,7 +10,7 @@
 - [Gói giao diện](Chung-Mobile-Prototype.zip)
 - [Hướng dẫn dùng bản mẫu](frontend/HUONG-DAN.txt)
 
-FRS hiện tại là 0.5, bổ sung yêu cầu tự đọc ảnh và tính chia ngay. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
+FRS hiện tại là 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
 
 ## Chạy giao diện
 
@@ -18,7 +18,7 @@ FRS hiện tại là 0.5, bổ sung yêu cầu tự đọc ảnh và tính chia 
 python3 -m http.server 4173 --bind 127.0.0.1 --directory frontend
 ```
 
-Mở http://localhost:4173/. Tại Tổng quan → Cả nhóm, thử Link riêng cạnh Chi, Link chung và Chờ duyệt. Các nút “mô phỏng” cho phép thử vai trò người nhận/trưởng nhóm trong cùng tab.
+Mở http://localhost:4173/. Trang chủ hiển thị danh sách nhóm; nút **Tạo nhóm** ở giữa thanh dưới mở form tạo nhóm. Chọn nhóm → Tổng quan → Cả nhóm, thử Link riêng cạnh Chi, Link chung và Chờ duyệt. Các nút “mô phỏng” cho phép thử vai trò người nhận/trưởng nhóm trong cùng tab.
 
 ## Kiểm tra logic
 
@@ -58,7 +58,15 @@ Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, 
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 32 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã chạy 33 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+
+### Điều hướng mới (17/12/2026)
+
+- Mở app vào danh sách nhóm, kể cả khi đã xem một nhóm ở lần dùng trước.
+- Nút Tạo nhóm ở giữa thanh dưới; bên trái là Nhóm, bên phải là Với từng người.
+- Chạm nhóm mới mở Tổng quan / Quỹ / Công nợ / Hoạt động của nhóm đó.
+- Nhóm vừa tạo có sổ và quỹ rỗng; hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
+- Thay đổi đã cập nhật mã Flutter và bản HTML; APK 0.3.0 đã phát hành trước đó chưa chứa điều hướng mới.
 
 ### Bổ sung ở bản 0.2
 
