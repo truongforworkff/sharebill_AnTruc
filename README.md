@@ -10,7 +10,7 @@
 - [Gói giao diện](Chung-Mobile-Prototype.zip)
 - [Hướng dẫn dùng bản mẫu](frontend/HUONG-DAN.txt)
 
-FRS hiện tại là 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
+FRS hiện tại là 0.7, bổ sung chat riêng theo nhóm. Từ bản 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
 
 ## Chạy giao diện
 
@@ -58,7 +58,13 @@ Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, 
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 33 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã chạy 37 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+
+### Chat nhóm (17/12/2026)
+
+Chọn nhóm → **Chat**. Gửi tin văn bản/emoji, xem người gửi và thời gian; đổi vai thử nghiệm để xem tin hai chiều. Khách có link riêng chỉ đọc chat, link chung chưa duyệt không có quyền xem. Tin rỗng/quá 2.000 ký tự bị chặn, lưu lỗi giữ nội dung để thử lại, gửi lặp cùng mã không nhân đôi.
+
+HTML giữ tin và bản nháp riêng từng nhóm trong phiên; tải lại sẽ xóa dữ liệu mẫu. Flutter lưu tin trên thiết bị, dữ liệu nhóm cũ vẫn mở được. Chat không thay đổi bill/công nợ. **Chưa nhắn giữa nhiều máy:** chưa có backend đồng bộ, thông báo đẩy hoặc xác nhận đã đọc. APK/iOS cũ chưa chứa màn chat mới.
 
 ### Điều hướng mới (17/12/2026)
 

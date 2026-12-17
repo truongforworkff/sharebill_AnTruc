@@ -41,3 +41,23 @@ nav#nav .create-group{font-weight:700;color:#4148bc}
 nav#nav .create-group .nav-icon{width:44px;height:44px;border-radius:16px;background:#4148bc;color:white;box-shadow:0 4px 12px #4148bc28}
 nav#nav .create-group svg{width:24px;height:24px}
 #create-group-form textarea{display:block;width:100%;resize:vertical;margin-top:7px;padding:12px;border:1px solid #d2d3e7;border-radius:11px;background:white;color:#252943;font:inherit;font-size:16px;line-height:1.6}
+
+/* Chat uses a separate full-height screen so the composer stays above the keyboard. */
+body[data-view=chat] .app{padding-bottom:0}
+body[data-view=chat] .app>header{display:none}
+body[data-view=chat] main{padding:0}
+.chat-screen{height:100dvh;display:flex;flex-direction:column;min-height:320px}
+.chat-header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line);background:#fff}
+.chat-header>button{width:44px;height:44px;border-radius:14px;background:#edeef7;color:#4148bc;font-size:30px;flex-shrink:0}
+.chat-header>div{min-width:0}.chat-header h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-header small{font-size:11px;color:var(--muted)}
+.chat-demo{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+.chat-demo label{display:flex;align-items:center;gap:5px;white-space:nowrap}.chat-demo select{width:80px;min-height:38px;margin:0;padding:6px;font-size:12px}
+.chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chat-message{max-width:87%;align-self:flex-start;padding:13px 15px;border-radius:18px 18px 18px 5px;background:#fff;border:1px solid #e5e6f0;overflow-wrap:anywhere}
+.chat-message.mine{align-self:flex-end;background:#e3e6ff;border-color:#d7dcff;border-radius:18px 18px 5px 18px}
+.chat-message strong{font-size:11px;color:#4148bc}.chat-message p{font-size:14px;line-height:1.6;white-space:pre-wrap;margin:5px 0 7px}.chat-message small{font-size:9px;color:#696d97}
+.chat-empty{margin:auto;text-align:center;padding:25px 12px;color:var(--muted)}.chat-empty svg{width:52px;height:52px;color:#4148bc;margin-bottom:14px}.chat-empty h2{font-size:20px;color:#252943;margin-bottom:9px}.chat-empty p{font-size:13px;line-height:1.7}
+.chat-composer{padding:0 12px calc(12px + env(safe-area-inset-bottom));background:var(--paper)}.chat-composer>div{display:flex;align-items:flex-end;gap:8px}.chat-composer .error:empty{display:none}
+.chat-composer textarea{flex:1;min-width:0;resize:none;field-sizing:content;min-height:48px;max-height:120px;background:white;border:1px solid #d2d3e7;border-radius:18px;padding:13px;font:inherit;font-size:16px;line-height:1.4;color:#252943}
+.chat-composer button{height:48px;width:48px;flex-shrink:0;background:#4148bc;color:white;border-radius:16px;display:grid;place-items:center}
+.guest-chat{display:flex;flex-direction:column;gap:12px}.pill-tabs{overflow-x:auto}.pill-tabs button{white-space:nowrap}

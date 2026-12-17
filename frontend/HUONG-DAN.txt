@@ -1,5 +1,5 @@
 CHUNG — THIẾT KẾ HTML SHARE BILL
-Phiên bản giao diện 0.6 · 17/12/2026
+Phiên bản giao diện 0.7 · 17/12/2026
 
 MỞ XEM
 Mở Chung-Mobile.html bằng trình duyệt. File này chứa toàn bộ HTML/CSS/JS,
@@ -93,3 +93,10 @@ Bản mẫu dùng chỉ số cố định của thành viên cho sổ tiền, ch
 backend phải dùng Membership ID bất biến, không được đổi thứ tự/đánh lại ID sổ.
 Chưa có backend, đăng nhập thật, kiểm soát truy cập server, hoặc link liên máy.
 Kiểm tra: node tests/membership.test.cjs.
+
+CHAT NHÓM (0.7)
+Chọn nhóm → Chat. Nhập nội dung rồi bấm nút gửi; Enter gửi, Shift+Enter xuống dòng.
+Chọn “Thử vai” để xem tin hai chiều trên cùng thiết bị. Không gửi cho người thật.
+Tin nhắn và bản nháp giữ riêng theo nhóm trong phiên; tải lại trang sẽ đặt lại.
+Khách có link riêng xem Chat trong bảng mời, không gửi tin cho đến khi liên kết tài khoản.
+Chưa có máy chủ đồng bộ, thông báo đẩy, tệp đính kèm hoặc trạng thái đã đọc.

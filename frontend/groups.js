@@ -35,7 +35,7 @@ function createGroup(groupLabel,people){
  const members=memberNames.map((name,i)=>({id:id+':member:'+i,name,accountId:i===0?'me':null}));
  const state=sampleGroup(memberNames);
  state.period.start=new Date().toISOString().slice(0,10);
- const g={id,name:label,kind:'Nhóm của bạn',memberIds:members.map(m=>m.accountId||'guest:'+m.id),state,access:{groupId:id,leaderId:members[0].id,members,links:[],requests:[],audit:[]}};
+ const g={id,name:label,kind:'Nhóm của bạn',messages:[],memberIds:members.map(m=>m.accountId||'guest:'+m.id),state,access:{groupId:id,leaderId:members[0].id,members,links:[],requests:[],audit:[]}};
  groups.push(g);
  switchGroup(id);
  return g;

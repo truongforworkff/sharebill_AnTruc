@@ -2,6 +2,7 @@ import 'dart:math';
 part 'membership.dart';
 part 'workflow.dart';
 part 'reports.dart';
+part 'chat.dart';
 
 const fundId = '_fund';
 const maxAmount = 1000000000;
@@ -188,6 +189,7 @@ class BillGroup {
   final String id, name, treasurer;
   final List<Member> members;
   final List<Entry> entries;
+  final List<ChatMessage> messages;
   final Map<String, dynamic> workflow;
   final List<Map<String, dynamic>> invitations, joinRequests, membershipAudit;
   BillGroup({
@@ -196,12 +198,14 @@ class BillGroup {
     required this.treasurer,
     required List<Member> members,
     List<Entry> entries = const [],
+    List<ChatMessage> messages = const [],
     List<Map<String, dynamic>> invitations = const [],
     List<Map<String, dynamic>> joinRequests = const [],
     List<Map<String, dynamic>> membershipAudit = const [],
     Map<String, dynamic>? workflow,
   }) : members = List.of(members),
        entries = List.of(entries),
+       messages = List.of(messages),
        invitations = List.of(invitations),
        joinRequests = List.of(joinRequests),
        membershipAudit = List.of(membershipAudit),
@@ -548,6 +552,7 @@ class BillGroup {
     'treasurer': treasurer,
     'members': members.map((m) => m.toJson()).toList(),
     'entries': entries.map((e) => e.toJson()).toList(),
+    'messages': messages.map((m) => m.toJson()).toList(),
   };
   factory BillGroup.fromJson(Map<String, dynamic> j) {
     require(j['schema'] == 1, 'Phiên bản dữ liệu chưa được hỗ trợ.');
@@ -566,6 +571,9 @@ class BillGroup {
           .toList(),
       membershipAudit: (j['membershipAudit'] as List? ?? [])
           .map((x) => Map<String, dynamic>.from(x as Map))
+          .toList(),
+      messages: (j['messages'] as List? ?? [])
+          .map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m as Map)))
           .toList(),
       members: (j['members'] as List)
           .map((m) => Member.fromJson(Map<String, dynamic>.from(m as Map)))

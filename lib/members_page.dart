@@ -189,6 +189,21 @@ class _MembersPageState extends State<MembersPage> {
                   ),
             ],
           ),
+          ExpansionTile(
+            title: Text('Chat nhóm · ${g.messages.length} tin nhắn'),
+            children: g.messages.isEmpty
+                ? [const ListTile(title: Text('Chưa có tin nhắn.'))]
+                : g.messages
+                      .map(
+                        (m) => ListTile(
+                          title: Text(m.text),
+                          subtitle: Text(
+                            '${g.memberName(m.senderId)} · ${m.createdAt.replaceFirst('T', ' ').substring(0, 16)}',
+                          ),
+                        ),
+                      )
+                      .toList(),
+          ),
           ...g.entries.reversed.map(
             (e) => ExpansionTile(
               title: Text(e.title),

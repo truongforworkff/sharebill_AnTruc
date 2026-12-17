@@ -1,6 +1,6 @@
 # Đặc tả yêu cầu chức năng Share Bill
 
-Phiên bản 0.6 · Ngày 17 tháng 12 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
+Phiên bản 0.7 · Ngày 17 tháng 12 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
 
 Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. Tài liệu được chia thành các phân hệ độc lập để bổ sung chức năng mà vẫn theo dõi được tác động đến quy tắc, dữ liệu và nghiệm thu. Mỗi yêu cầu có một mã cố định; phiên bản này bổ sung phạm vi bắt buộc theo xác nhận của chủ sản phẩm. Bản thiết kế HTML dùng để duyệt trải nghiệm, không phải ứng dụng vận hành thật.
 
@@ -9,7 +9,7 @@ Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. T
 ### 1.1 Cách đọc
 
 - Mục 2 và 3: mục tiêu, vai trò và thuật ngữ dùng chung.
-- Mục 4: danh mục và đặc tả từng phân hệ M01–M10.
+- Mục 4: danh mục và đặc tả từng phân hệ M01–M11.
 - Mục 5: quy tắc nghiệp vụ BR dùng chung giữa các phân hệ.
 - Mục 6: dữ liệu và yêu cầu chất lượng.
 - Mục 7: tình huống nghiệm thu AT.
@@ -21,10 +21,10 @@ Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. T
 
 | Loại | Cách sử dụng |
 | --- | --- |
-| M01–M10 | Phân hệ chức năng; bổ sung phân hệ mới bằng mã tiếp theo |
-| FR01–FR19 | Yêu cầu chức năng; giữ mã cũ khi đổi vị trí hoặc đổi tên |
+| M01–M11 | Phân hệ chức năng; bổ sung phân hệ mới bằng mã tiếp theo |
+| FR01–FR20 | Yêu cầu chức năng; giữ mã cũ khi đổi vị trí hoặc đổi tên |
 | BR01–BR18 | Quy tắc nghiệp vụ dùng chung |
-| AT01–AT51 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
+| AT01–AT54 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
 | Q01–Q15 | Câu hỏi chưa có quyết định |
 
 Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. “Bắt buộc” nghĩa là phải có trong sản phẩm, không phải đã triển khai hoặc đã chốt mọi quy tắc. FR14–FR19 và các chức năng nền tảng là bắt buộc; FR04 tự đọc tiền từ ảnh và tính phần chia ngay đã được xác nhận ngày 12/11/2026; cách tích hợp ngân hàng ở FR13 vẫn cần quyết định kỹ thuật/phạm vi cụ thể. Các mốc triển khai chưa được ấn định. Ý tưởng khảo sát về người đến muộn, được mời hoặc chia quỹ khi rời nhóm không tự trở thành yêu cầu đã duyệt.
@@ -39,6 +39,7 @@ Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. �
 | 0.4 | Link riêng xem nhóm không tài khoản; link chung trưởng nhóm duyệt; liên kết hồ sơ giữ lịch sử; AT39–44 |
 | 0.5 | FR04 bắt buộc đọc tiền từ ảnh và tính chia ngay; xử lý tổng tiền mơ hồ, sửa tay, OCR lỗi; sửa BR06 cho ứng trước khi thiếu quỹ; AT45–50 |
 | 0.6 | Trang chủ là danh sách nhóm; nút Tạo nhóm ở giữa thanh điều hướng; các mục tiền nằm trong chi tiết nhóm; AT51 |
+| 0.7 | Thêm M11 / FR20 chat nhóm; phân quyền gửi/xem, lưu tin độc lập với sổ tiền; AT52–54 |
 
 ## 2 Tổng quan và phạm vi
 
@@ -107,6 +108,7 @@ Người tạo nhóm ban đầu kiêm quản trị và thủ quỹ. Việc đổ
 | M08 | Chốt kỳ và nhắc thanh toán | FR14, FR19 |
 | M09 | Quy ước nhóm | FR16 |
 | M10 | Phản hồi và xử lý sai lệch | FR17 |
+| M11 | Chat nhóm | FR20 |
 
 Luồng liên kết chính: M01 xác định thành viên → M02 ghi bill → M03 chia tiền → M04 ghi quỹ hoặc M05 ghi nợ → M06 xác nhận thanh toán → M07 cung cấp lịch sử chung. Quy tắc liên phân hệ được mô tả một lần ở mục 5.
 
@@ -348,6 +350,19 @@ Người nhận đăng ký/đăng nhập sau bằng link riêng sẽ liên kết
 
 **Liên kết:** FR01, FR02, FR17; BR17; AT29–AT30, AT39–AT44.
 
+### 4.14 M11 Chat nhóm
+
+**FR20 Chat riêng trong từng nhóm — Bắt buộc, bổ sung ngày 17/12/2026.** Chọn nhóm → Chat để đọc lịch sử và gửi tin nhắn văn bản. Mỗi tin lưu Group ID, Membership ID của người gửi, Message ID và thời gian; không dùng tên hiển thị để ghép người. Tên trùng vẫn là hai người gửi khác nhau.
+
+- Hiển thị tên người gửi, nội dung, thời gian; phân biệt tin của mình và người khác. Nhóm chưa có tin hiện hướng dẫn bắt đầu trò chuyện.
+- Thành viên đã liên kết tài khoản được gửi. Khách có link riêng hợp lệ chỉ xem chat trong nhóm theo FR18; link chung chưa duyệt không đọc được lịch sử. Link hết hạn/thu hồi bị chặn theo BR17.
+- Tin văn bản từ 1 đến 2.000 ký tự sau khi bỏ khoảng trắng đầu/cuối, hỗ trợ tiếng Việt, emoji và xuống dòng. Nội dung được hiển thị như văn bản, không thực thi HTML.
+- Gửi lặp cùng Message ID và nội dung chỉ tạo một tin. Lưu lỗi phải giữ nội dung để thử lại; chỉ xóa ô soạn sau khi lưu thành công. Không hiển thị “đã nhận/đã đọc” khi chưa có xác nhận thực tế.
+- Chuyển nhóm không đưa tin hay bản nháp sang nhóm khác. Gửi chat không tạo bill, không xác nhận tiền và không thay đổi quỹ/công nợ.
+- Bản vận hành cần backend kiểm tra membership và đồng bộ gửi/nhận giữa thiết bị. Bản hiện tại lưu cục bộ: HTML giữ trong phiên, Flutter lưu trên thiết bị; menu đổi vai chỉ để thử. Chưa có đồng bộ online, push, đính kèm tệp, sửa/xóa tin hoặc trạng thái đã đọc.
+
+**Liên kết:** FR01, FR02, FR18; BR17; AT52–AT54.
+
 ## 5 Quy tắc nghiệp vụ dùng chung
 
 Các mã BR được giữ từ phiên bản 0.1. Phân hệ chỉ tham chiếu quy tắc; khi thay đổi một BR cần rà soát mọi phân hệ liên quan. Những lựa chọn chưa được duyệt vẫn là đề xuất.
@@ -445,6 +460,7 @@ Chỉ nhắc người đã đồng ý nhận thông báo và còn nghĩa vụ ph
 | Scoped invitation | Token băm, loại riêng/chung, Group ID, Membership ID nếu link riêng, người cấp, hạn dùng, thời điểm thu hồi |
 | Join request | ID, Group ID, User ID, trạng thái chờ/duyệt/từ chối, người duyệt, Membership ID kết quả; chống yêu cầu lặp |
 | Notification | Người nhận, kỳ, loại, trạng thái, mã chống trùng, tùy chọn thông báo |
+| Chat message | Message ID, Group ID, Membership ID người gửi, nội dung văn bản, thời gian tạo |
 
 Không lấy số dư nhập trực tiếp làm nguồn sự thật. Có thể lưu bản tổng hợp để đọc nhanh, nhưng phải tái dựng được từ lịch sử đã xác nhận. Tách lịch sử nghiệp vụ với thông tin nhạy cảm trong chứng từ ngân hàng.
 
@@ -517,6 +533,10 @@ Không lấy số dư nhập trực tiếp làm nguồn sự thật. Có thể l
 | AT49 | OCR lỗi, quá thời gian, ảnh thay/bỏ hoặc đổi người tham gia | Giữ ảnh khi đọc lỗi, cho nhập tay; không dùng số cũ của ảnh đã bỏ; tính lại phần chia khi đổi người |
 | AT50 | Quỹ rỗng hoặc thiếu tiền, một thành viên trả trước cho cả nhóm | Lưu bill, ghi quỹ cần hoàn người ứng; tiền thực có giữ nguyên, phần thiếu hiện rõ; chi trực tiếp/hoàn vượt tiền bị chặn kể cả khi xác nhận muộn |
 | AT51 | Mở ứng dụng, tạo nhóm từ nút giữa, chuyển nhóm và quay về trang chủ | Mặc định thấy danh sách nhóm; form tạo nhóm hoạt động cả khi chưa có nhóm, hủy không tạo dữ liệu; nhóm mới có sổ/quỹ rỗng; chọn nhóm mở 4 mục nội bộ; quay về danh sách vẫn giữ riêng bill và công nợ |
+| AT52 | Gửi tin, chuyển nhóm rồi quay lại/mở lại Flutter | Hiện đúng người gửi, nội dung, thời gian; tin không lẫn nhóm; Flutter giữ tin đã lưu; sổ tiền giữ nguyên |
+| AT53 | Gửi rỗng/quá dài, lưu lỗi hoặc gửi lại cùng mã | Chặn nội dung không hợp lệ; lưu lỗi giữ ô soạn; cùng mã và nội dung chỉ lưu một tin |
+| AT54 | Hai người trùng tên, khách link riêng, link chung chờ duyệt/đã thu hồi | Phân biệt bằng Membership ID; link riêng chỉ đọc trong nhóm; tài khoản chưa liên kết không gửi; link chung chờ duyệt và link thu hồi không đọc chat |
+
 
 
 ## 8 Câu hỏi và quyết định còn mở
@@ -573,11 +593,11 @@ FR14–FR19 đã chuyển vào phạm vi bắt buộc theo xác nhận của ch�
 
 ## 10 Đối chiếu đặc tả và bản mẫu HTML
 
-Bản HTML 0.5 minh họa một tài khoản trong 3 nhóm gồm 6, 8 và 10 người; tải lại đặt lại dữ liệu. Cài đặt, biểu quyết, lời mời và thông báo đều mô phỏng trên thiết bị đang xem. Không coi các nút mô phỏng là cơ chế xác thực hoặc bằng chứng đã chuyển tiền.
+Bản HTML 0.7 minh họa một tài khoản trong 3 nhóm gồm 6, 8 và 10 người; tải lại đặt lại dữ liệu. Cài đặt, biểu quyết, lời mời và thông báo đều mô phỏng trên thiết bị đang xem. Không coi các nút mô phỏng là cơ chế xác thực hoặc bằng chứng đã chuyển tiền.
 
 | Chức năng | Điểm truy cập trong giao diện | Mức thể hiện |
 | --- | --- | --- |
-| FR02 Nhiều nhóm | Tên nhóm ở đầu màn hình → Nhóm của bạn | 3 nhóm đã tham gia, chuyển nhóm và giữ dữ liệu riêng trong phiên |
+| FR02 Nhiều nhóm | Trang chủ → chọn nhóm | 3 nhóm đã tham gia, chuyển nhóm và giữ dữ liệu riêng trong phiên |
 | FR07 Công nợ từng người | Theo nhóm → Công nợ; hoặc Với từng người → chọn người | Hai tổng riêng, tổng hợp mọi nhóm theo User ID, chi tiết nhóm và chênh lệch |
 | FR14 Chốt kỳ | Tổng quan hoặc Công nợ → Chốt tiền | Tổng kết, chặn khoản chờ/phản hồi, bản chốt lịch sử, chuyển số dư |
 | FR15 Giải thích | Công nợ → Vì sao có số tiền này | Bảng kê bill/thanh toán, đối chiếu bù trừ và người nhận gốc |
@@ -585,6 +605,7 @@ Bản HTML 0.5 minh họa một tài khoản trong 3 nhóm gồm 6, 8 và 10 ng�
 | FR17 Phản hồi | Chi tiết bill → Báo khoản chia sai | Gửi, xem trạng thái, xử lý giữ nguyên có giải thích; chưa sửa tiền thật |
 | FR18 Link | Cả nhóm → Link riêng / Link chung / Chờ duyệt | Xem nhóm không tài khoản, liên kết hồ sơ, gửi và duyệt/từ chối yêu cầu, hết hạn/thu hồi |
 | FR19 Nhắc tiền | Tổng quan → Thông báo | Tùy chọn nhận nhắc, tạo bản xem trước, lọc khoản đã trả/đang chờ |
+| FR20 Chat nhóm | Chọn nhóm → Chat | Gửi/đọc tin văn bản cục bộ, đổi vai để thử; khách có link chỉ đọc; chưa đồng bộ giữa thiết bị |
 
 Các chức năng ngân hàng, OCR, định danh và đồng bộ nhiều thiết bị chưa được triển khai trong HTML. Đây là giới hạn của bản mẫu, không phải loại khỏi phạm vi sản phẩm đã xác nhận.
 

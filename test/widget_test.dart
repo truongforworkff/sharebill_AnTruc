@@ -31,6 +31,7 @@ void main() {
     expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
     expect(find.text('Tổng nợ'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Công nợ').last);
     await tester.tap(find.text('Công nợ').last);
     await tester.pumpAndSettle();
     expect(find.text('Nợ ai · Ai nợ mình'), findsOneWidget);
@@ -49,6 +50,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);
     await tester.pumpAndSettle();
     final members = find.textContaining('Cả nhóm ·');

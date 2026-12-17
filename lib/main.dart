@@ -10,6 +10,7 @@ import 'forms.dart';
 import 'ledger.dart';
 import 'repository.dart';
 import 'members_page.dart';
+import 'chat_page.dart';
 import 'workflow_page.dart';
 import 'statement_page.dart';
 import 'notification_sticker.dart';
@@ -678,6 +679,20 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> chatPage() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChatPage(
+          repository: widget.repository,
+          groupId: group!.id,
+          actor: actor!,
+        ),
+      ),
+    );
+    await load();
+  }
+
   Future<void> membersPage() async {
     await Navigator.push(
       context,
@@ -905,6 +920,15 @@ class _HomePageState extends State<HomePage> {
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
+                                ActionChip(
+                                  avatar: const Icon(
+                                    Icons.chat_bubble_outline,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Chat'),
+                                  onPressed: chatPage,
+                                ),
+                                const SizedBox(width: 8),
                                 for (final (index, label) in const [
                                   'Tổng quan',
                                   'Quỹ',
