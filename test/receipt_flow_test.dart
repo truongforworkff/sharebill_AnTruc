@@ -45,7 +45,38 @@ void main() {
     return group;
   }
 
-  Finder getAmount() => find.widgetWithText(TextField, 'Số tiền (VND)');
+  Finder getAmount() => find.byKey(const ValueKey('bill-amount'));
+
+  testWidgets('Photo row previews and removes the selected evidence', (
+    tester,
+  ) async {
+    String? selected = image;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => EvidencePicker(
+              value: selected,
+              onChanged: (value) => setState(() => selected = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Đổi ảnh'), findsOneWidget);
+    await tester.tap(find.byTooltip('Xem ảnh đã chọn'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Ảnh chưa xác thực ngân hàng.'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bỏ ảnh'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    expect(find.text('Thêm ảnh'), findsOneWidget);
+    expect(find.byTooltip('Bỏ ảnh'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'Image automatically fills amount and shares, records only on explicit save',
@@ -67,7 +98,7 @@ void main() {
       );
       await tester.tap(chip);
       await tester.pumpAndSettle();
-      final save = find.text('Chốt khoản chi');
+      final save = find.widgetWithText(FilledButton, 'Thêm bill');
       await tester.scrollUntilVisible(
         save,
         300,
@@ -105,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Huy trả trước').last);
       await tester.pumpAndSettle();
-      final save = find.text('Chốt khoản chi');
+      final save = find.widgetWithText(FilledButton, 'Thêm bill');
       await tester.scrollUntilVisible(
         save,
         300,

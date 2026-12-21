@@ -498,7 +498,9 @@ class _HomePageState extends State<HomePage> {
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
-                                          color: color,
+                                          color: own
+                                              ? const Color(0xff0066cc)
+                                              : color,
                                         ),
                                       ),
                                     ),
@@ -506,11 +508,13 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ],
                             if (owe == 0 && receive == 0)
-                              const Text(
+                              Text(
                                 '0Đ',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xff168044),
+                                  color: own
+                                      ? const Color(0xff0066cc)
+                                      : const Color(0xff168044),
                                 ),
                               ),
                           ],

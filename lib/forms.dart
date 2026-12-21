@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -38,14 +39,12 @@ class EvidencePicker extends StatefulWidget {
   final ValueChanged<String?> onChanged;
   final ValueChanged<bool>? onBusyChanged;
   final bool readingAmount;
-  final bool automaticAmount;
   const EvidencePicker({
     super.key,
     required this.value,
     required this.onChanged,
     this.onBusyChanged,
     this.readingAmount = false,
-    this.automaticAmount = false,
   });
   @override
   State<EvidencePicker> createState() => _EvidencePickerState();
@@ -87,47 +86,83 @@ class _EvidencePickerState extends State<EvidencePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (widget.value != null) ...[
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.memory(
-            base64Decode(widget.value!),
-            height: 160,
-            fit: BoxFit.contain,
-            semanticLabel: 'Chứng từ đã chọn',
-          ),
-        ),
-        TextButton(
-          onPressed: busy || widget.readingAmount
-              ? null
-              : () => widget.onChanged(null),
-          child: const Text('Bỏ ảnh này'),
-        ),
-      ],
-      OutlinedButton.icon(
-        onPressed: busy || widget.readingAmount ? null : pick,
-        icon: const Icon(Icons.add_photo_alternate_outlined),
-        label: Text(
-          widget.readingAmount
-              ? 'Đang đọc số tiền…'
-              : busy
-              ? 'Đang đọc ảnh…'
-              : widget.value == null
-              ? widget.automaticAmount
-                    ? 'Thêm ảnh bill'
-                    : 'Thêm ảnh chứng từ'
-              : 'Chọn ảnh khác',
-        ),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(14),
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      onTap: busy || widget.readingAmount ? null : pick,
+      leading: widget.value == null
+          ? const Icon(CupertinoIcons.photo, color: Color(0xff0066cc))
+          : IconButton(
+              tooltip: 'Xem ảnh đã chọn',
+              padding: EdgeInsets.zero,
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Image.memory(
+                          base64Decode(widget.value!),
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Ảnh chưa xác thực ngân hàng.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Đóng'),
+                    ),
+                  ],
+                ),
+              ),
+              icon: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.memory(
+                  base64Decode(widget.value!),
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                  semanticLabel: 'Chứng từ đã chọn',
+                ),
+              ),
+            ),
+      title: Text(
+        widget.readingAmount
+            ? 'Đang đọc số tiền…'
+            : busy
+            ? 'Đang mở ảnh…'
+            : widget.value == null
+            ? 'Thêm ảnh'
+            : 'Đổi ảnh',
+        style: const TextStyle(fontSize: 15, color: Color(0xff0066cc)),
       ),
-      if (widget.value != null)
-        const Text(
-          'Ảnh chưa xác thực ngân hàng.',
-          style: TextStyle(fontSize: 12, color: Colors.black54),
-        ),
-    ],
+      trailing: busy || widget.readingAmount
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : widget.value == null
+          ? const Icon(CupertinoIcons.plus, size: 18, color: Color(0xff8e8e93))
+          : IconButton(
+              tooltip: 'Bỏ ảnh',
+              onPressed: () => widget.onChanged(null),
+              icon: const Icon(
+                CupertinoIcons.xmark_circle_fill,
+                color: Color(0xff8e8e93),
+                size: 20,
+              ),
+            ),
+    ),
   );
 }
 
@@ -318,35 +353,119 @@ class _ExpensePageState extends State<ExpensePage> {
         .fold<int>(0, (sum, n) => sum + n);
     final difference = value - entered;
     return Scaffold(
-      appBar: AppBar(title: const Text('Thêm bill')),
+      backgroundColor: const Color(0xfff2f2f7),
+      appBar: AppBar(
+        title: const Text('Thêm bill'),
+        backgroundColor: const Color(0xfff2f2f7),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: AbsorbPointer(
             absorbing: busy,
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               children: [
                 Text(
                   widget.group.name,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xff6c6c70),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                EvidencePicker(
-                  value: evidence,
-                  automaticAmount: true,
-                  readingAmount: reading,
-                  onBusyChanged: (value) => setState(() => picking = value),
-                  onChanged: scanEvidence,
+                const SizedBox(height: 20),
+                const Text(
+                  'VND',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Color(0xff6c6c70)),
                 ),
-                if (reading) ...[
-                  const SizedBox(height: 12),
-                  const LinearProgressIndicator(),
-                  const Text('Đang tìm tổng tiền trên ảnh…'),
-                ],
+                Semantics(
+                  label: 'Số tiền (VND)',
+                  child: TextField(
+                    key: const ValueKey('bill-amount'),
+                    controller: amount,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xff1c1c1e),
+                      letterSpacing: -1,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: '0',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 8),
+                    ),
+                    onChanged: (_) => setState(() {
+                      editVersion++;
+                      amountFromImage = null;
+                      if (scanned != null) {
+                        scanMessage = 'Đang chia theo số tiền bạn nhập.';
+                      }
+                    }),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: Column(
+                      children: [
+                        Semantics(
+                          label: 'Tên khoản chi',
+                          child: TextField(
+                            key: const ValueKey('bill-title'),
+                            controller: title,
+                            maxLength: 120,
+                            decoration: const InputDecoration(
+                              hintText: 'Ăn gì, chơi ở đâu?',
+                              counterText: '',
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.all(16),
+                            ),
+                          ),
+                        ),
+                        const Divider(
+                          height: 1,
+                          indent: 16,
+                          color: Color(0xfff2f2f7),
+                        ),
+                        EvidencePicker(
+                          value: evidence,
+                          readingAmount: reading,
+                          onBusyChanged: (value) =>
+                              setState(() => picking = value),
+                          onChanged: scanEvidence,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 if (scanMessage != null) ...[
                   const SizedBox(height: 12),
-                  Semantics(liveRegion: true, child: Text(scanMessage!)),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      scanMessage!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xff6c6c70),
+                      ),
+                    ),
+                  ),
                 ],
                 if (scanned != null &&
                     !scanned!.foreignCurrency &&
@@ -355,14 +474,13 @@ class _ExpensePageState extends State<ExpensePage> {
                       .take(6)
                       .map(
                         (candidate) => ListTile(
-                          contentPadding: EdgeInsets.zero,
                           title: Text(money(candidate.amount)),
                           subtitle: Text(
                             candidate.source,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          trailing: const Icon(Icons.add_circle_outline),
+                          trailing: const Icon(CupertinoIcons.plus_circle),
                           onTap: () => setState(() {
                             editVersion++;
                             amount.text = candidate.amount.toString();
@@ -372,90 +490,46 @@ class _ExpensePageState extends State<ExpensePage> {
                           }),
                         ),
                       ),
-                const SizedBox(height: 16),
-                amountField(
-                  amount,
-                  onChanged: () => setState(() {
-                    editVersion++;
-                    amountFromImage = null;
-                    if (scanned != null) {
-                      scanMessage = 'Đang chia theo số tiền bạn nhập.';
-                    }
-                  }),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('Chia đều'),
-                      selected: !manualSplit,
-                      onSelected: (_) => setState(() => manualSplit = false),
-                    ),
-                    ChoiceChip(
-                      label: const Text('Nhập tiền từng người'),
-                      selected: manualSplit,
-                      onSelected: (_) => setState(() => manualSplit = true),
-                    ),
-                  ],
-                ),
-                if (!manualSplit && shares.isNotEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
+                const SizedBox(height: 24),
+                CupertinoSlidingSegmentedControl<bool>(
+                  groupValue: manualSplit,
+                  backgroundColor: const Color(0xffe5e5ea),
+                  children: const {
+                    false: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10),
                       child: Text(
-                        useFund
-                            ? '${money(value)} · Đủ ${ordered.length} người\nQuỹ chịu chi phí theo quy ước nhóm.'
-                            : '${money(value)} · ${ordered.length} người tham gia\n${money(shares.values.first)} / người${value % ordered.length != 0 ? ' (có phân bổ tiền lẻ)' : ''}',
+                        'Chia đều',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xff1c1c1e),
+                        ),
                       ),
                     ),
-                  ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: title,
-                  maxLength: 120,
-                  decoration: const InputDecoration(
-                    labelText: 'Ăn gì, chơi ở đâu?',
-                    hintText: 'Bữa tối cuối tuần',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Ngày phát sinh'),
-                  subtitle: Text(
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatMediumDate(occurredOn),
-                  ),
-                  trailing: const Icon(Icons.calendar_month_outlined),
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: occurredOn,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now(),
-                    );
-                    if (picked != null && mounted) {
-                      setState(() => occurredOn = picked);
-                    }
+                    true: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      child: Text(
+                        'Tự nhập',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xff1c1c1e),
+                        ),
+                      ),
+                    ),
+                  },
+                  onValueChanged: (value) {
+                    if (value != null) setState(() => manualSplit = value);
                   },
                 ),
-                TextField(
-                  controller: note,
-                  maxLength: 500,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Ghi chú (không bắt buộc)',
-                  ),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Text(
-                        'Ai tham gia? (${selected.length}/${widget.group.members.length})',
-                        style: Theme.of(context).textTheme.titleMedium,
+                        'Chia cho',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                     TextButton(
@@ -467,7 +541,7 @@ class _ExpensePageState extends State<ExpensePage> {
                           payer = widget.group.creator;
                         }
                       }),
-                      child: Text(all ? 'Bỏ chọn' : 'Chọn tất cả'),
+                      child: Text(all ? 'Bỏ chọn' : 'Tất cả'),
                     ),
                   ],
                 ),
@@ -479,6 +553,16 @@ class _ExpensePageState extends State<ExpensePage> {
                         (m) => FilterChip(
                           label: Text(m.name),
                           selected: selected.contains(m.id),
+                          side: BorderSide.none,
+                          shape: const StadiumBorder(),
+                          backgroundColor: const Color(0xffe5e5ea),
+                          selectedColor: const Color(0xffe1edfc),
+                          checkmarkColor: const Color(0xff0066cc),
+                          labelStyle: TextStyle(
+                            color: selected.contains(m.id)
+                                ? const Color(0xff0066cc)
+                                : const Color(0xff6c6c70),
+                          ),
                           onSelected: (yes) => setState(() {
                             yes ? selected.add(m.id) : selected.remove(m.id);
                             if (!useFund && payer == fundId) {
@@ -490,53 +574,135 @@ class _ExpensePageState extends State<ExpensePage> {
                       .toList(),
                 ),
                 if (manualSplit) ...[
-                  const SizedBox(height: 16),
-                  for (final (index, member) in widget.group.members.indexed)
-                    if (selected.contains(member.id))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: TextField(
-                          key: ValueKey('share-${member.id}'),
-                          controller: shareControllers[member.id],
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText:
-                                'Phần tiền ${member.name} (người ${index + 1})',
-                            suffixText: 'đ',
-                            hintText: '0',
-                          ),
-                          onChanged: (_) => setState(() {}),
-                        ),
+                  const SizedBox(height: 12),
+                  Card(
+                    color: Colors.white,
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        children: [
+                          for (final (index, member)
+                              in widget.group.members.indexed)
+                            if (selected.contains(member.id))
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      member.name,
+                                      style: const TextStyle(fontSize: 14),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  SizedBox(
+                                    width: 130,
+                                    child: Semantics(
+                                      label:
+                                          'Phần tiền ${member.name} (người ${index + 1})',
+                                      child: TextField(
+                                        key: ValueKey('share-${member.id}'),
+                                        controller: shareControllers[member.id],
+                                        keyboardType: TextInputType.number,
+                                        textAlign: TextAlign.right,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                          LengthLimitingTextInputFormatter(10),
+                                        ],
+                                        decoration: const InputDecoration(
+                                          suffixText: 'đ',
+                                          hintText: '0',
+                                          filled: false,
+                                          border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                        ),
+                                        onChanged: (_) => setState(() {}),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                        ],
                       ),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Semantics(
                     liveRegion: true,
                     child: Text(
-                      'Đã nhập ${money(entered)} / ${money(value)}\n${difference > 0
+                      'Đã nhập ${money(entered)} / ${money(value)} · ${difference > 0
                           ? 'Còn thiếu ${money(difference)}'
                           : difference < 0
                           ? 'Vượt ${money(-difference)}'
                           : selected.isEmpty || manualShares.values.any((n) => n < 0)
-                          ? 'Nhập số tiền hợp lệ cho từng người.'
+                          ? 'Nhập tiền từng người.'
                           : 'Khớp tổng bill'}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                if (useFund)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      payer == fundId
-                          ? 'Quỹ khả dụng: ${money(widget.group.balances.available)}'
-                          : 'Quỹ cần hoàn ${widget.group.memberName(payer)} ${money(value)}.',
+                if (!manualSplit && shares.isNotEmpty)
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    title: Text(
+                      '${selected.length} người',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xff6c6c70),
+                      ),
                     ),
+                    subtitle: useFund
+                        ? const Text(
+                            'Không ghi nợ cá nhân',
+                            style: TextStyle(fontSize: 12),
+                          )
+                        : null,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${money(shares.values.first)} / người',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(CupertinoIcons.chevron_down, size: 12),
+                      ],
+                    ),
+                    children: shares.entries
+                        .map(
+                          (s) => ListTile(
+                            dense: true,
+                            title: Text(widget.group.memberName(s.key)),
+                            trailing: Text(money(s.value)),
+                          ),
+                        )
+                        .toList(),
                   ),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   key: ValueKey('payer-$payer-$all'),
                   initialValue: payer,
-                  decoration: const InputDecoration(labelText: 'Thanh toán từ'),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(
+                      CupertinoIcons.creditcard,
+                      size: 20,
+                      color: Color(0xff6c6c70),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                   isExpanded: true,
                   items: [
                     if (useFund)
@@ -553,48 +719,83 @@ class _ExpensePageState extends State<ExpensePage> {
                   ],
                   onChanged: (v) => setState(() => payer = v!),
                 ),
-                if (useFund && payer != fundId)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text('Tiền quỹ giảm sau khi xác nhận hoàn ứng.'),
-                  ),
-                if (useFund &&
-                    payer == fundId &&
-                    widget.actor != widget.group.treasurer)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text('Khoản chi này sẽ chờ thủ quỹ xác nhận.'),
-                  ),
-                if (!manualSplit && shares.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  Text(
-                    useFund
-                        ? 'Chi phí tương đương mỗi người (không ghi nợ)'
-                        : 'Phần tiền mỗi người',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  ...shares.entries.map(
-                    (s) => ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(widget.group.memberName(s.key)),
-                      trailing: Text(money(s.value)),
+                if (useFund)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      payer == fundId
+                          ? 'Quỹ khả dụng ${money(widget.group.balances.available)}${widget.actor != widget.group.treasurer ? ' · Chờ thủ quỹ xác nhận' : ''}'
+                          : 'Quỹ hoàn ${widget.group.memberName(payer)} ${money(value)} sau khi xác nhận.',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xff6c6c70),
+                      ),
                     ),
                   ),
-                ],
+                const SizedBox(height: 8),
+                ExpansionTile(
+                  title: const Text(
+                    'Thêm chi tiết',
+                    style: TextStyle(fontSize: 14, color: Color(0xff6c6c70)),
+                  ),
+                  tilePadding: EdgeInsets.zero,
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Ngày'),
+                      trailing: Text(
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatMediumDate(occurredOn),
+                      ),
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: occurredOn,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime.now(),
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => occurredOn = picked);
+                        }
+                      },
+                    ),
+                    TextField(
+                      controller: note,
+                      maxLength: 500,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        hintText: 'Ghi chú',
+                        counterText: '',
+                      ),
+                    ),
+                  ],
+                ),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      error!,
-                      style: const TextStyle(color: Colors.red),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        error!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
                     ),
                   ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
+                const SizedBox(height: 12),
+                FilledButton(
                   onPressed: busy || reading || picking ? null : submit,
-                  icon: const Icon(Icons.check),
-                  label: Text(busy ? 'Đang lưu…' : 'Chốt khoản chi'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xff0066cc),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(busy ? 'Đang lưu…' : 'Thêm bill'),
                 ),
                 const SizedBox(height: 24),
               ],

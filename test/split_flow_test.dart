@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharebill_antruc/forms.dart';
@@ -45,15 +46,22 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final amount = find.widgetWithText(TextField, 'Số tiền (VND)');
+      final amount = find.byKey(const ValueKey('bill-amount'));
       await reveal(amount);
       await tester.enterText(amount, '135000');
-      final mode = find.widgetWithText(ChoiceChip, 'Nhập tiền từng người');
+      final mode = find.text('Tự nhập');
       await reveal(mode);
       await tester.tap(mode);
       await tester.pumpAndSettle();
-      expect(tester.widget<ChoiceChip>(mode).selected, isTrue);
-      final title = find.widgetWithText(TextField, 'Ăn gì, chơi ở đâu?');
+      expect(
+        tester
+            .widget<CupertinoSlidingSegmentedControl<bool>>(
+              find.byType(CupertinoSlidingSegmentedControl<bool>),
+            )
+            .groupValue,
+        isTrue,
+      );
+      final title = find.byKey(const ValueKey('bill-title'));
       await reveal(title);
       await tester.enterText(title, 'Trà sữa');
       for (final (id, value) in [
@@ -68,7 +76,7 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(find.textContaining('Còn thiếu 10.000 đ'));
       expect(find.textContaining('Còn thiếu 10.000 đ'), findsOneWidget);
-      final save = find.text('Chốt khoản chi');
+      final save = find.widgetWithText(FilledButton, 'Thêm bill');
       await reveal(save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -80,14 +88,28 @@ void main() {
       final last = find.byKey(const ValueKey('share-b'));
       await reveal(last, -250);
       await tester.enterText(last, '60000');
-      final equal = find.widgetWithText(ChoiceChip, 'Chia đều');
+      final equal = find.text('Chia đều');
       await reveal(equal, -250);
       await tester.tap(equal);
       await tester.pumpAndSettle();
-      expect(tester.widget<ChoiceChip>(equal).selected, isTrue);
+      expect(
+        tester
+            .widget<CupertinoSlidingSegmentedControl<bool>>(
+              find.byType(CupertinoSlidingSegmentedControl<bool>),
+            )
+            .groupValue,
+        isFalse,
+      );
       await tester.tap(mode);
       await tester.pumpAndSettle();
-      expect(tester.widget<ChoiceChip>(mode).selected, isTrue);
+      expect(
+        tester
+            .widget<CupertinoSlidingSegmentedControl<bool>>(
+              find.byType(CupertinoSlidingSegmentedControl<bool>),
+            )
+            .groupValue,
+        isTrue,
+      );
       await reveal(last);
       expect(tester.widget<TextField>(last).controller!.text, '60000');
       await reveal(save);

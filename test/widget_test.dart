@@ -74,7 +74,7 @@ void main() {
     expect(find.text('200.000vnd'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('2.100.000vnd')).style!.color,
-      const Color(0xff168044),
+      const Color(0xff0066cc),
     );
     expect(
       tester.widget<Text>(find.text('200.000vnd')).style!.color,

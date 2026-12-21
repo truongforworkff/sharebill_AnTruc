@@ -8,14 +8,14 @@ const document = {
   querySelectorAll: () => [],
   querySelector(selector) {
     if (!elements.has(selector)) elements.set(selector, {
-      files: [], textContent: '', style: {}, addEventListener() {},
+      files: [], textContent: '', style: {}, listeners: {}, addEventListener(type, listener) { this.listeners[type]=listener; },
       setAttribute() {}, showModal() {}, close() {}, focus() {},
     });
     return elements.get(selector);
   },
 };
 const context = vm.createContext({
-  assert, document, elements, Money: require('../money.js'),
+  assert, document, elements, URL: { createObjectURL: () => 'blob:test-photo', revokeObjectURL() {} }, Money: require('../money.js'),
   setTimeout: () => 0, clearTimeout() {},
 });
 for (const file of ['flows.js', 'app.js', 'groups.js']) {
@@ -95,6 +95,26 @@ vm.runInContext(`
   assert.ok($('#sheet-content').innerHTML.includes('<option value="1" selected>Bình</option>'));
   form.payer.value='2';submit();
   assert.equal(draft.payer,2);
+  const receipt=$('#receipt');
+  receipt.files=[{type:'image/png',size:100}];
+  receipt.listeners.change();
+  assert.equal(receiptUrl,'blob:test-photo');
+  assert.equal($('#receipt-preview').hidden,false);
+  assert.equal($('#receipt-label').textContent,'Đổi ảnh');
+  submit();
+  assert.equal(draft.receipt,'blob:test-photo');
+  addBill(draft);
+  assert.match($('#sheet-content').innerHTML,/src="blob:test-photo"/);
+  receipt.files=[{type:'text/plain',size:100}];
+  receipt.listeners.change();
+  assert.equal(receiptUrl,'blob:test-photo');
+  assert.match($('#bill-error').textContent,/Chọn ảnh/);
+  $('#remove-receipt').onclick();
+  assert.equal(receiptUrl,null);
+  assert.equal(receipt.value,'');
+  assert.equal($('#receipt-preview').hidden,true);
+  assert.equal($('#remove-receipt').hidden,true);
+
 
 
 `, context);
