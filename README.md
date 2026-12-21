@@ -70,7 +70,7 @@ HTML giữ tin và bản nháp riêng từng nhóm trong phiên; tải lại s�
 
 - Mở app vào danh sách nhóm, kể cả khi đã xem một nhóm ở lần dùng trước.
 - Nút Tạo nhóm ở giữa thanh dưới; bên trái là Nhóm, bên phải là Với từng người.
-- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Tổng quan hiển thị Còn phải trả và Cần thu của từng người, chạm để xem chi tiết; không còn tab Công nợ riêng.
+- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Ngay dưới Thêm bill là danh sách gọn theo phong cách Apple: tên và tiền Trả/Thu cộng dồn, chạm để xem chi tiết; không còn tab Công nợ riêng.
 - Nhóm vừa tạo có sổ rỗng; lựa chọn Dùng quỹ chung mặc định tắt (bật thì hiện quỹ dù còn 0đ); hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
 - Thay đổi đã cập nhật mã Flutter và bản HTML; APK 0.3.0 đã phát hành trước đó chưa chứa điều hướng mới.
 

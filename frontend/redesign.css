@@ -62,26 +62,49 @@ body[data-view=chat] main{padding:0}
 .chat-composer button{height:48px;width:48px;flex-shrink:0;background:#4148bc;color:white;border-radius:16px;display:grid;place-items:center}
 .guest-chat{display:flex;flex-direction:column;gap:12px}.pill-tabs{overflow-x:auto}.pill-tabs button{white-space:nowrap}
 
-/* Group balances stay visible without opening another page. */
-.member-balances{margin:22px 0 26px}
-.member-balances>.sub{margin-bottom:14px;line-height:1.6}
-.member-balance{margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.member-balance summary{cursor:pointer;list-style:none;padding:14px 16px}
+/* A compact inset list keeps cumulative balances directly below Add bill. */
+body[data-view=home]{--paper:#f2f2f7;--line:#e5e5ea;--muted:#6c6c70;--green:#0066cc;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body[data-view=home] .group-picker{margin:16px 0 12px;border:0;box-shadow:none;border-radius:14px}
+body[data-view=home] .group-picker strong{font-size:16px;color:#1c1c1e}
+body[data-view=home] .group-picker small{font-size:12px}
+body[data-view=home] .group-tabs{gap:2px;background:#e5e5ea;padding:3px;margin:0 0 16px;border-radius:11px}
+body[data-view=home] .group-tabs button{background:transparent;color:#48484a;min-height:38px;padding:8px;font-size:13px;border-radius:8px}
+body[data-view=home] .group-tabs button.selected{background:#fff;color:#1c1c1e;box-shadow:0 1px 3px #00000012}
+body[data-view=home] .group-add-bill{background:#0066cc;font-size:16px;font-weight:600;border-radius:12px;box-shadow:none}
+body[data-view=home] nav#nav{border-color:#e5e5ea;box-shadow:0 3px 16px #00000008}
+body[data-view=home] nav#nav .create-group{color:#0066cc}
+body[data-view=home] nav#nav .create-group .nav-icon{background:#0066cc;box-shadow:none;border-radius:13px}
+body[data-view=home] nav#nav button.active .nav-icon{background:#e5effa}
+body[data-view=home] .fund-card{background:#fff;color:#1c1c1e;box-shadow:none;border-radius:16px}
+body[data-view=home] .fund-card:after{display:none}
+body[data-view=home] .fund-card .card-label,body[data-view=home] .fund-card .sub{color:#6c6c70}
+body[data-view=home] .fund-card .card-bottom{border-color:#e5e5ea}
+body[data-view=home] .fund-card .card-bottom button{color:#0066cc;background:#eef5ff}
+.member-balances{margin:0 0 24px;background:#fff;border-radius:16px;overflow:hidden}
+.member-balance+.member-balance{border-top:1px solid var(--line)}
+.member-balance summary{display:flex;align-items:center;gap:12px;min-height:72px;cursor:pointer;list-style:none;padding:14px 16px}
 .member-balance summary::-webkit-details-marker{display:none}
 .member-balance summary:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
-.member-balance-name{display:flex;align-items:center;gap:10px;min-width:0}
-.member-balance-name>strong{flex:1;overflow-wrap:anywhere;font-size:14px}
-.member-balance-name>.sub{flex-shrink:0;font-size:10px}
-.member-balance .group-money{margin-top:12px}
-.member-balance .group-money b{font-size:18px;font-variant-numeric:tabular-nums}
-.member-balance-detail{padding:0 16px 16px;border-top:1px solid var(--line)}
+.member-balance-name{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.member-balance-name>strong{overflow-wrap:anywhere;font-size:15px;font-weight:500}
+.member-balance-name .avatar{height:32px;width:32px;border:0;font-size:13px}
+.member-amounts{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px;font-variant-numeric:tabular-nums}
+.member-amounts>span{display:flex;align-items:baseline;gap:6px}
+.member-amounts small{font-size:12px;color:#6c6c70}
+.member-amounts b{font-size:15px;font-weight:600;white-space:nowrap}
+.member-amounts .receivable{color:#0066cc}
+.balance-chevron{color:#8e8e93;font-size:22px;line-height:1;transition:transform .2s ease}
+.member-balance[open] .balance-chevron{transform:rotate(90deg)}
+.member-balance-detail{padding:0 16px 12px;border-top:1px solid var(--line)}
 .member-balance-detail>.sub{margin-top:12px}
+.member-balance-detail>.text-btn{padding-left:0;color:#0066cc}
+@media(max-width:360px){.member-balance summary{padding:14px 12px;gap:8px}.member-balance-name{gap:8px}.member-balance-name .avatar{height:28px;width:28px}.member-amounts b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.balance-chevron{transition:none}}
 .fund-choice{display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .fund-choice input{width:20px;height:20px;accent-color:var(--green)}
 .fund-choice small{display:block;margin-top:5px;color:var(--muted);line-height:1.5}
 
-.group-add-bill{width:100%;margin:0 0 18px;flex-wrap:wrap;gap:8px}
-.group-add-bill small{font-size:10px;font-weight:400;opacity:.85}
+.group-add-bill{width:100%;margin:0 0 16px;gap:8px}
 .manual-share-row{display:flex;align-items:center;gap:8px;margin:10px 0}
 .manual-share-row[hidden]{display:none}
 .manual-share-row>span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;overflow-wrap:anywhere}

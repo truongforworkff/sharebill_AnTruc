@@ -28,8 +28,14 @@ void main() {
     expect(find.text('Chuyện tiền của nhóm'), findsNothing);
     await tester.tap(find.text('Hội ăn ngon • dữ liệu mẫu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
-    expect(find.text('Tổng nợ'), findsOneWidget);
+    expect(find.text('Thêm bill'), findsOneWidget);
+    expect(find.text('Chuyện tiền của nhóm'), findsNothing);
+    expect(
+      tester.getTopLeft(find.byType(ExpansionTile).first).dy,
+      greaterThan(
+        tester.getBottomLeft(find.widgetWithText(FilledButton, 'Thêm bill')).dy,
+      ),
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('Công nợ'), findsNothing);
     final ownRow = find.byType(ExpansionTile).first;
@@ -55,8 +61,8 @@ void main() {
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
     expect(find.text('Quỹ'), findsNothing);
     expect(find.text('Quỹ chung khả dụng'), findsNothing);
-    expect(find.text('Còn phải trả'), findsWidgets);
-    expect(find.text('Cần thu'), findsWidgets);
+    expect(find.textContaining('Trả '), findsWidgets);
+    expect(find.textContaining('Thu '), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);
@@ -101,7 +107,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Tạo nhóm'));
       await tester.pumpAndSettle();
       expect(find.text('Hội ăn trưa'), findsOneWidget);
-      expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
+      expect(find.text('Thêm bill'), findsOneWidget);
+      expect(find.text('Chuyện tiền của nhóm'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Nhóm'));
       await tester.pumpAndSettle();

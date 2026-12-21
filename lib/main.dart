@@ -33,9 +33,9 @@ class ShareBillApp extends StatelessWidget {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: const Color(0xfff7f8fc),
+      scaffoldBackgroundColor: const Color(0xfff2f2f7),
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff4148bc)),
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff7f8fc)),
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff2f2f7)),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
@@ -413,123 +413,145 @@ class _HomePageState extends State<HomePage> {
   List<Widget> memberBalanceWidgets(BillGroup g) {
     final transfers = g.directTransfers;
     return [
-      const SizedBox(height: 20),
-      Text(
-        'Mỗi người còn bao nhiêu?',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const Text(
-        'Cộng dồn mọi bill trong nhóm, trừ khoản trả đã xác nhận. Chạm tên để xem trả cho ai.',
-      ),
-      const SizedBox(height: 8),
-      for (final member in g.members)
-        Card(
-          child: ExpansionTile(
-            key: ValueKey('${g.id}-${member.id}-balance'),
-            title: Text(
-              member.name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Còn phải trả'),
-                        Text(
-                          money(
-                            transfers
-                                .where((t) => t.from == member.id)
-                                .fold<int>(0, (s, t) => s + t.amount),
-                          ),
-                          style: const TextStyle(
-                            color: Color(0xffa85332),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Cần thu'),
-                        Text(
-                          money(
-                            transfers
-                                .where((t) => t.to == member.id)
-                                .fold<int>(0, (s, t) => s + t.amount),
-                          ),
-                          style: const TextStyle(
-                            color: Color(0xff4148bc),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            children: [
-              if (!transfers.any(
-                (t) => t.from == member.id || t.to == member.id,
-              ))
-                const ListTile(
-                  title: Text('Đã cân bằng'),
-                  subtitle: Text('Không còn khoản phải trả hay cần thu.'),
-                ),
-              for (final t in transfers.where(
-                (t) => t.from == member.id || t.to == member.id,
-              ))
-                ListTile(
-                  title: Text(
-                    t.from == member.id
-                        ? 'Trả cho ${g.memberName(t.to)}'
-                        : 'Thu từ ${g.memberName(t.from)}',
-                  ),
-                  subtitle: Text(money(t.amount)),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StatementPage(
-                        group: g,
-                        member: member.id,
-                        counterparty: t.from == member.id ? t.to : t.from,
-                      ),
-                    ),
-                  ),
-                  trailing: t.from == member.id && member.id == actor
-                      ? TextButton(
-                          onPressed: () => payment(
-                            EntryKind.payment,
-                            t.to,
-                            amount: t.amount,
-                          ),
-                          child: const Text('Ghi trả nợ'),
-                        )
-                      : null,
-                ),
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => StatementPage(group: g, member: member.id),
-                  ),
-                ),
-                child: const Text('Vì sao có số tiền này?'),
-              ),
-            ],
-          ),
-        ),
-      const Text(
-        'Hai chiều giữ riêng sau đối trừ giữa từng cặp. Khoản chờ xác nhận chưa được trừ.',
-      ),
       const SizedBox(height: 16),
+      Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          children: g.members.asMap().entries.map((entry) {
+            final member = entry.value;
+            final owe = transfers
+                .where((t) => t.from == member.id)
+                .fold<int>(0, (sum, t) => sum + t.amount);
+            final receive = transfers
+                .where((t) => t.to == member.id)
+                .fold<int>(0, (sum, t) => sum + t.amount);
+            return Column(
+              children: [
+                if (entry.key > 0)
+                  const Divider(
+                    height: 1,
+                    thickness: 0.5,
+                    indent: 16,
+                    color: Color(0xffe5e5ea),
+                  ),
+                ExpansionTile(
+                  key: ValueKey('${g.id}-${member.id}-balance'),
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  iconColor: const Color(0xff8e8e93),
+                  collapsedIconColor: const Color(0xff8e8e93),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          member.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (owe > 0)
+                              Text(
+                                'Trả ${money(owe)}',
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xffa85332),
+                                ),
+                              ),
+                            if (receive > 0)
+                              Text(
+                                'Thu ${money(receive)}',
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xff0066cc),
+                                ),
+                              ),
+                            if (owe == 0 && receive == 0)
+                              const Text(
+                                'Đã cân bằng',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xff6c6c70),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  children: [
+                    if (!transfers.any(
+                      (t) => t.from == member.id || t.to == member.id,
+                    ))
+                      const ListTile(
+                        title: Text('Đã cân bằng'),
+                        subtitle: Text('Không còn khoản phải trả hay cần thu.'),
+                      ),
+                    for (final t in transfers.where(
+                      (t) => t.from == member.id || t.to == member.id,
+                    ))
+                      ListTile(
+                        title: Text(
+                          t.from == member.id
+                              ? 'Trả cho ${g.memberName(t.to)}'
+                              : 'Thu từ ${g.memberName(t.from)}',
+                        ),
+                        subtitle: Text(money(t.amount)),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => StatementPage(
+                              group: g,
+                              member: member.id,
+                              counterparty: t.from == member.id ? t.to : t.from,
+                            ),
+                          ),
+                        ),
+                        trailing: t.from == member.id && member.id == actor
+                            ? TextButton(
+                                onPressed: () => payment(
+                                  EntryKind.payment,
+                                  t.to,
+                                  amount: t.amount,
+                                ),
+                                child: const Text('Ghi trả nợ'),
+                              )
+                            : null,
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              StatementPage(group: g, member: member.id),
+                        ),
+                      ),
+                      child: const Text('Vì sao có số tiền này?'),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+      const SizedBox(height: 24),
     ];
   }
 
@@ -1014,28 +1036,16 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             onPressed: expense,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xff0066cc),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
                             icon: const Icon(Icons.add),
                             label: const Text('Thêm bill'),
                           ),
-                          const Text(
-                            'Chia đều hoặc nhập tiền từng người',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Text(
-                              'BẢN THỬ NGHIỆM · Vai ${g.memberName(actor!)} · Lưu trên máy',
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                          ),
                           if (tab == 0) ...[
-                            Text(
-                              'Chuyện tiền của nhóm',
-                              style: Theme.of(context).textTheme.headlineSmall,
-                            ),
-                            totals(g, actor!),
-                            const SizedBox(height: 12),
                             ...memberBalanceWidgets(g),
                             if (g.fundEnabled)
                               Card(
@@ -1112,8 +1122,8 @@ class _HomePageState extends State<HomePage> {
                           else
                             ...g.entries.reversed.map((e) => entryTile(e)),
                           const SizedBox(height: 24),
-                          const Text(
-                            'Chưa kết nối ngân hàng. Đổi vai chỉ để thử xác nhận trên thiết bị này.',
+                          Text(
+                            'Bản thử nghiệm · Vai ${g.memberName(actor!)} · Lưu trên máy. Chưa kết nối ngân hàng.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.black54,
