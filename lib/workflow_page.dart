@@ -68,7 +68,7 @@ class _WorkflowPageState extends State<WorkflowPage> {
   Widget build(BuildContext context) {
     final g = group;
     return Scaffold(
-      appBar: AppBar(title: const Text('Kỳ, quy ước & phản hồi')),
+      appBar: AppBar(title: const Text('Quản lý nhóm')),
       body: g == null
           ? Center(child: Text(error ?? 'Đang tải…'))
           : AbsorbPointer(
@@ -108,7 +108,7 @@ class _WorkflowPageState extends State<WorkflowPage> {
                     ),
                   ),
                   const Text(
-                    'Chốt tạo bản lưu bất biến; sổ tiền tiếp tục cộng dồn, không cộng lại nợ. Khoản chờ và phản hồi mở sẽ chặn chốt.',
+                    'Nợ chưa trả chuyển sang kỳ sau. Cần xử lý khoản chờ trước khi chốt.',
                   ),
                   FilledButton(
                     onPressed: actor != g.treasurer
@@ -140,9 +140,7 @@ class _WorkflowPageState extends State<WorkflowPage> {
                     'Quy ước kỳ',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
-                  const Text(
-                    'Bản thử nghiệm: mọi thành viên đồng ý; áp dụng từ kỳ tiếp theo. Điều kiện đủ nhóm dùng quỹ không thay đổi.',
-                  ),
+                  const Text('Cả nhóm đồng ý · Áp dụng từ kỳ sau.'),
                   if (g.workflow['proposal'] == null)
                     Wrap(
                       spacing: 8,
@@ -248,11 +246,11 @@ class _WorkflowPageState extends State<WorkflowPage> {
                       );
                       g.workflow['reminderPrefs'][actor] = v;
                     }),
-                    title: const Text('Nhắc tiền trong ứng dụng mẫu'),
+                    title: const Text('Nhắc thanh toán'),
                   ),
                   OutlinedButton(
                     onPressed: () => act((g) => g.remind(actor)),
-                    child: const Text('Tạo nhắc theo công nợ hiện tại'),
+                    child: const Text('Tạo lời nhắc'),
                   ),
                   ...g.notifications.reversed.map(
                     (n) => NoticeCard(

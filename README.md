@@ -70,7 +70,7 @@ HTML giữ tin và bản nháp riêng từng nhóm trong phiên; tải lại s�
 
 - Mở app vào danh sách nhóm, kể cả khi đã xem một nhóm ở lần dùng trước.
 - Nút Tạo nhóm ở giữa thanh dưới; bên trái là Nhóm, bên phải là Với từng người.
-- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Ngay dưới Thêm bill là danh sách gọn theo phong cách Apple: tên và công nợ với bạn dạng −200.000vnd (đỏ: bạn trả người đó) / 200.000vnd (xanh lá: người đó trả bạn, không dấu +); riêng hàng của bạn giữ hai tổng Cần thu/Cần trả với nhãn nhỏ màu trắng trên nền xanh lá/đỏ, chạm để xem chi tiết; không còn tab Công nợ riêng.
+- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Ngay dưới Thêm bill là danh sách gọn theo phong cách Apple: tên và công nợ với bạn dạng −200.000vnd (đỏ: bạn trả người đó) / 200.000vnd (xanh lá: người đó trả bạn, không dấu +); riêng hàng của bạn giữ hai tổng Cần thu/Cần trả với nhãn nhỏ màu đen bên trái số tiền, không nền, chạm để xem chi tiết; không còn tab Công nợ riêng.
 - Nhóm vừa tạo có sổ rỗng; lựa chọn Dùng quỹ chung mặc định tắt (bật thì hiện quỹ dù còn 0đ); hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
 - Thay đổi đã cập nhật mã Flutter và bản HTML; APK 0.3.0 đã phát hành trước đó chưa chứa điều hướng mới.
 
@@ -111,3 +111,7 @@ Trong nhóm, nút **Thêm bill** nằm ngay dưới các mục nội dung. Nhậ
 Người tạo nhóm là người trả trước mặc định cho khoản chia cá nhân, kể cả khi thành viên khác nhập bill. Có thể đổi từng bill. Nhiều buổi cộng dồn thành số phải thu từ từng người; trả đủ hiện **0Đ**, trả một phần chỉ trừ sau xác nhận. Nhóm có quỹ vẫn giữ quy tắc quỹ.
 
 Ba nhóm mẫu HTML/Flutter đều minh họa Bạn ứng tiền và cần thu của tất cả thành viên còn lại: nhóm bạn **2.100.000đ**, văn phòng **750.000đ**, Đà Lạt **1.360.000đ**. Tổng nợ của Bạn là 0đ. Các bill chia cá nhân trong nhóm bật quỹ chỉ có một phần thành viên tham gia, nên vẫn tuân thủ quy tắc quỹ. Tải lại HTML để xem mẫu mới; Flutter dùng mẫu mới khi tạo nhóm mẫu mới, không ghi đè nhóm đã lưu.
+
+### Giao diện tinh gọn (21/12/2026)
+
+Các màn nhóm, công nợ, bill, quỹ, chat và thông báo dùng nền xám nhạt, danh sách trắng và thao tác chính màu xanh. Bỏ slogan, nhãn lặp, badge trang trí và hướng dẫn thao tác hiển nhiên. Giữ thông tin chờ xác nhận, lỗi, nhãn nhập liệu và trạng thái bản thử nghiệm tại nơi liên quan. Công nợ từng người dùng số VND có dấu theo góc nhìn của bạn; Cần thu/Cần trả nằm bên trái số tiền, chữ nhỏ màu đen, không nền. Đã cập nhật bản HTML và mã Flutter; chưa build APK/iOS mới.

@@ -34,7 +34,7 @@ class ShareBillApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: const Color(0xfff2f2f7),
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff4148bc)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff0066cc)),
       appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff2f2f7)),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -259,10 +259,7 @@ class _HomePageState extends State<HomePage> {
         content: TextField(
           controller: controller,
           maxLength: 300,
-          decoration: const InputDecoration(
-            labelText: 'Lý do',
-            helperText: 'Được giữ lại trong lịch sử',
-          ),
+          decoration: const InputDecoration(labelText: 'Lý do'),
         ),
         actions: [
           TextButton(
@@ -286,11 +283,9 @@ class _HomePageState extends State<HomePage> {
     final owe = summary.owe, receive = summary.receive;
     return Row(
       children: [
-        Expanded(child: metric('Tổng nợ', owe, Colors.deepOrange)),
+        Expanded(child: metric('Cần trả', owe, const Color(0xffc62828))),
         const SizedBox(width: 10),
-        Expanded(
-          child: metric('Tổng cần thu', receive, const Color(0xff4148bc)),
-        ),
+        Expanded(child: metric('Cần thu', receive, const Color(0xff168044))),
       ],
     );
   }
@@ -301,7 +296,10 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Color(0xff1c1c1e)),
+          ),
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -363,9 +361,7 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                Text(
-                  'Cần ${group!.memberName(group!.reviewer(e))} xác nhận. Đổi vai trong menu để thử.',
-                ),
+                Text('Chờ ${group!.memberName(group!.reviewer(e))} xác nhận.'),
                 Row(
                   children: [
                     TextButton(
@@ -474,41 +470,39 @@ class _HomePageState extends State<HomePage> {
                               (receive, 'Cần thu', const Color(0xff168044)),
                             ])
                               if (amount != 0) ...[
-                                if (own)
-                                  Container(
-                                    margin: const EdgeInsets.only(
-                                      top: 2,
-                                      bottom: 3,
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: color,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    child: Text(
-                                      label,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.white,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    if (own) ...[
+                                      Text(
+                                        label,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Color(0xff1c1c1e),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        balanceMoney(amount),
+                                        semanticsLabel: own
+                                            ? 'Bạn $label ${money(amount.abs())}'
+                                            : amount < 0
+                                            ? 'Bạn cần trả ${member.name} ${money(-amount)}'
+                                            : '${member.name} cần trả bạn ${money(amount)}',
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: color,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                Text(
-                                  balanceMoney(amount),
-                                  semanticsLabel: own
-                                      ? 'Bạn $label ${money(amount.abs())}'
-                                      : amount < 0
-                                      ? 'Bạn cần trả ${member.name} ${money(-amount)}'
-                                      : '${member.name} cần trả bạn ${money(amount)}',
-                                  textAlign: TextAlign.right,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: color,
-                                  ),
+                                  ],
                                 ),
                               ],
                             if (owe == 0 && receive == 0)
@@ -672,8 +666,6 @@ class _HomePageState extends State<HomePage> {
                 'Nhóm của bạn',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const SizedBox(height: 8),
-              Text('${rows.length} nhóm · Chọn nhóm để xem bill và công nợ.'),
               const SizedBox(height: 20),
               ...rows.map(
                 (r) => Card(
@@ -697,7 +689,7 @@ class _HomePageState extends State<HomePage> {
                             contentPadding: EdgeInsets.zero,
                             title: Text(r.group.name),
                             subtitle: Text(
-                              '${r.group.members.length} thành viên · ${r.me.id == r.group.treasurer ? 'Quản lý / thủ quỹ' : 'Thành viên'}',
+                              '${r.group.members.length} thành viên',
                             ),
                             trailing: const Icon(Icons.chevron_right),
                           ),
@@ -714,6 +706,29 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+  Widget contactAmounts(int owe, int receive) => Semantics(
+    label: 'Bạn cần trả ${money(owe)}, cần thu ${money(receive)}',
+    excludeSemantics: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (owe > 0)
+          Text(
+            balanceMoney(-owe),
+            style: const TextStyle(fontSize: 14, color: Color(0xffc62828)),
+          ),
+        if (receive > 0)
+          Text(
+            balanceMoney(receive),
+            style: const TextStyle(fontSize: 14, color: Color(0xff168044)),
+          ),
+        if (owe == 0 && receive == 0)
+          const Text('0Đ', style: TextStyle(color: Color(0xff168044))),
+      ],
+    ),
+  );
 
   void contactView() {
     final account = group!.members.firstWhere((m) => m.id == actor).accountId;
@@ -745,13 +760,10 @@ class _HomePageState extends State<HomePage> {
       context,
       MaterialPageRoute(
         builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Công nợ với từng người')),
+          appBar: AppBar(title: const Text('Với từng người')),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                'Tổng hợp theo tài khoản đã liên kết. Không tự tất toán giữa các nhóm.',
-              ),
               ...contacts.values
                   .where((c) => c.rows.any((r) => r.owe > 0 || r.receive > 0))
                   .map((c) {
@@ -759,23 +771,29 @@ class _HomePageState extends State<HomePage> {
                         receive = c.rows.fold<int>(0, (s, r) => s + r.receive);
                     return Card(
                       child: ExpansionTile(
-                        title: Text(c.name),
-                        subtitle: Text(
-                          '${c.rows.length} nhóm chung\nBạn nợ ${money(owe)} · Nợ bạn ${money(receive)}',
+                        title: Row(
+                          children: [
+                            Expanded(child: Text(c.name)),
+                            const SizedBox(width: 8),
+                            Flexible(child: contactAmounts(owe, receive)),
+                          ],
                         ),
+                        subtitle: Text('${c.rows.length} nhóm chung'),
                         children: [
                           ListTile(
-                            title: Text('Chênh lệch: ${money(receive - owe)}'),
-                            subtitle: const Text(
-                              'Dương: được nhận · Âm: cần trả',
+                            title: Text(
+                              receive == owe
+                                  ? 'Chênh lệch 0Đ'
+                                  : receive > owe
+                                  ? '${c.name} trả bạn ${money(receive - owe)}'
+                                  : 'Bạn trả ${c.name} ${money(owe - receive)}',
                             ),
+                            subtitle: const Text('Tham khảo · Chưa tất toán'),
                           ),
                           ...c.rows.map(
                             (r) => ListTile(
                               title: Text(r.group.name),
-                              subtitle: Text(
-                                'Bạn nợ ${money(r.owe)} · Nợ bạn ${money(r.receive)}',
-                              ),
+                              subtitle: contactAmounts(r.owe, r.receive),
                               onTap: () {
                                 Navigator.pop(context);
                                 setState(() {
@@ -851,6 +869,20 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           actions: [
+            if (showGroups)
+              IconButton(
+                tooltip: 'Thông tin ứng dụng',
+                icon: const Icon(Icons.info_outline),
+                onPressed: () => showAboutDialog(
+                  context: context,
+                  applicationName: 'Chung',
+                  children: const [
+                    Text(
+                      'Bản thử nghiệm. Dữ liệu chỉ lưu trên máy, chưa kết nối ngân hàng hoặc đồng bộ với thành viên khác.',
+                    ),
+                  ],
+                ),
+              ),
             if (!showGroups)
               IconButton(
                 tooltip: 'Thông báo',
@@ -1006,7 +1038,7 @@ class _HomePageState extends State<HomePage> {
                             initialValue: groupId,
                             isExpanded: true,
                             decoration: const InputDecoration(
-                              labelText: 'Nhóm đang xem',
+                              hintText: 'Chọn nhóm',
                             ),
                             items: groups
                                 .map(
@@ -1088,7 +1120,7 @@ class _HomePageState extends State<HomePage> {
                             ...memberBalanceWidgets(g),
                             if (g.fundEnabled)
                               Card(
-                                color: const Color(0xff4148bc),
+                                color: Colors.white,
                                 child: Padding(
                                   padding: const EdgeInsets.all(24),
                                   child: Column(
@@ -1096,15 +1128,15 @@ class _HomePageState extends State<HomePage> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Text(
-                                        'Quỹ chung khả dụng',
-                                        style: TextStyle(color: Colors.white70),
+                                        'Quỹ khả dụng',
+                                        style: TextStyle(color: Colors.black54),
                                       ),
                                       const SizedBox(height: 12),
                                       FittedBox(
                                         child: Text(
                                           money(g.balances.available),
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: Color(0xff1c1c1e),
                                             fontSize: 34,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -1114,18 +1146,10 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 ),
                               ),
-                            TextButton(
-                              onPressed: contactView,
-                              child: const Text(
-                                'Với từng người · Tất cả nhóm →',
-                              ),
-                            ),
                             OutlinedButton.icon(
                               onPressed: membersPage,
                               icon: const Icon(Icons.group_outlined),
-                              label: Text(
-                                'Cả nhóm · ${g.members.length} người · Lời mời',
-                              ),
+                              label: Text('Thành viên (${g.members.length})'),
                             ),
                             TextButton(
                               onPressed: () async {
@@ -1141,9 +1165,7 @@ class _HomePageState extends State<HomePage> {
                                 );
                                 await load();
                               },
-                              child: const Text(
-                                'Chốt kỳ · Quy ước · Phản hồi · Nhắc tiền',
-                              ),
+                              child: const Text('Quản lý nhóm'),
                             ),
                             const SizedBox(height: 20),
                             const Text(
@@ -1161,13 +1183,6 @@ class _HomePageState extends State<HomePage> {
                           else
                             ...g.entries.reversed.map((e) => entryTile(e)),
                           const SizedBox(height: 24),
-                          Text(
-                            'Bản thử nghiệm · Vai ${g.memberName(actor!)} · Lưu trên máy. Chưa kết nối ngân hàng.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
-                          ),
                         ],
                       ),
                     ),

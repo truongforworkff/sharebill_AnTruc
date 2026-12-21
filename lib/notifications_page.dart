@@ -94,43 +94,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CHUNG NHẮN NHẸ',
-                        style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: 1.6,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xff777089),
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Tiền nong,\nbớt căng.',
-                        style: TextStyle(
-                          fontSize: 32,
-                          height: 1.1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.2,
-                          color: Color(0xff332c51),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const NotificationSticker(
-                  kind: NoticeKind.reminder,
-                  size: 100,
-                  decorative: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
             SegmentedButton<bool>(
               segments: const [
                 ButtonSegment(
@@ -176,7 +139,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Chưa có thông báo mới.\nCứ vui, chuyện tiền để Chung nhắc nhẹ.',
+                        'Chưa có thông báo mới.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
@@ -200,12 +163,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               ),
             ] else ...[
               const Text(
-                'Một chút lầy. Một chút dễ thương.',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Chạm một bạn để xem mẫu thông báo. Đây là mẫu thiết kế, không phải giao dịch đã phát sinh.',
+                'Mẫu thiết kế · Không phải giao dịch thật.',
                 style: TextStyle(color: Color(0xff706780), height: 1.4),
               ),
               const SizedBox(height: 18),

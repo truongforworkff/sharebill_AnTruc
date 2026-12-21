@@ -117,17 +117,16 @@ class _EvidencePickerState extends State<EvidencePicker> {
               ? 'Đang đọc ảnh…'
               : widget.value == null
               ? widget.automaticAmount
-                    ? 'Chọn ảnh bill · Tự chia tiền'
-                    : 'Thêm ảnh bill hoặc chuyển khoản'
+                    ? 'Thêm ảnh bill'
+                    : 'Thêm ảnh chứng từ'
               : 'Chọn ảnh khác',
         ),
       ),
-      Text(
-        widget.automaticAmount
-            ? 'Chọn bill hoặc biên lai chuyển khoản. App đọc tiền và tính phần chia ngay; bạn kiểm tra rồi chốt.'
-            : 'Ảnh là chứng từ tham khảo, không tự xác thực giao dịch ngân hàng.',
-        style: const TextStyle(fontSize: 12, color: Colors.black54),
-      ),
+      if (widget.value != null)
+        const Text(
+          'Ảnh chưa xác thực ngân hàng.',
+          style: TextStyle(fontSize: 12, color: Colors.black54),
+        ),
     ],
   );
 }
@@ -142,11 +141,7 @@ Widget amountField(
     FilteringTextInputFormatter.digitsOnly,
     LengthLimitingTextInputFormatter(10),
   ],
-  decoration: const InputDecoration(
-    labelText: 'Số tiền (VND)',
-    hintText: 'Ví dụ 800000',
-    suffixText: 'đ',
-  ),
+  decoration: const InputDecoration(labelText: 'Số tiền (VND)', hintText: '0'),
   onChanged: (_) => onChanged?.call(),
 );
 
@@ -389,10 +384,6 @@ class _ExpensePageState extends State<ExpensePage> {
                   }),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Cách chia',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -458,10 +449,6 @@ class _ExpensePageState extends State<ExpensePage> {
                     labelText: 'Ghi chú (không bắt buộc)',
                   ),
                 ),
-                const Text(
-                  'Ngày để tra cứu. Khoản mới ghi vào kỳ hiện tại, không sửa bản chốt kỳ cũ.',
-                  style: TextStyle(fontSize: 12),
-                ),
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -504,9 +491,6 @@ class _ExpensePageState extends State<ExpensePage> {
                 ),
                 if (manualSplit) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                    'Nhập phần của mỗi người, gồm cả phí/giảm giá đã phân bổ. Có thể nhập 0đ.',
-                  ),
                   for (final (index, member) in widget.group.members.indexed)
                     if (selected.contains(member.id))
                       Padding(
@@ -519,7 +503,7 @@ class _ExpensePageState extends State<ExpensePage> {
                             labelText:
                                 'Phần tiền ${member.name} (người ${index + 1})',
                             suffixText: 'đ',
-                            hintText: 'Ví dụ 45000',
+                            hintText: '0',
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
@@ -540,28 +524,19 @@ class _ExpensePageState extends State<ExpensePage> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Card(
-                  color: useFund
-                      ? const Color(0xffe3f3ec)
-                      : const Color(0xfffff1d9),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
+                if (useFund)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
-                      useFund
-                          ? payer == fundId
-                                ? 'Đủ nhóm • Chi trực tiếp từ quỹ\nKhả dụng: ${money(widget.group.balances.available)}'
-                                : 'Đủ nhóm • ${widget.group.memberName(payer)} ứng trước\nQuỹ ghi khoản cần hoàn, kể cả khi chưa đủ tiền.'
-                          : '${manualSplit ? 'Chia theo số tiền đã nhập' : 'Chia đều cho người tham gia'}\nMỗi người trả phần của mình cho ${widget.group.memberName(payer)}; khoản chưa trả cộng dồn qua các bill.',
+                      payer == fundId
+                          ? 'Quỹ khả dụng: ${money(widget.group.balances.available)}'
+                          : 'Quỹ cần hoàn ${widget.group.memberName(payer)} ${money(value)}.',
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   key: ValueKey('payer-$payer-$all'),
                   initialValue: payer,
-                  decoration: const InputDecoration(
-                    labelText: 'Tiền thực tế lấy từ đâu?',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Thanh toán từ'),
                   isExpanded: true,
                   items: [
                     if (useFund)
@@ -581,9 +556,7 @@ class _ExpensePageState extends State<ExpensePage> {
                 if (useFund && payer != fundId)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      'Ghi quỹ cần hoàn cho người ứng. Chỉ giảm tiền quỹ thực có khi hoàn tiền được xác nhận.',
-                    ),
+                    child: Text('Tiền quỹ giảm sau khi xác nhận hoàn ứng.'),
                   ),
                 if (useFund &&
                     payer == fundId &&
@@ -607,10 +580,6 @@ class _ExpensePageState extends State<ExpensePage> {
                       title: Text(widget.group.memberName(s.key)),
                       trailing: Text(money(s.value)),
                     ),
-                  ),
-                  const Text(
-                    'Nếu có tiền lẻ, 1đ dư được chia theo thứ tự thành viên.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
                 if (error != null)
@@ -728,9 +697,7 @@ class _PaymentPageState extends State<PaymentPage> {
                   onChanged: (v) => setState(() => evidence = v),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Gửi yêu cầu không làm đổi số dư. Người nhận hoặc thủ quỹ cần kiểm tra tiền thực nhận và xác nhận. Có thể trả một phần.',
-                ),
+                const Text('Số dư cập nhật khi người nhận xác nhận nhận tiền.'),
                 if (widget.kind == EntryKind.deposit &&
                     widget.actor == widget.group.treasurer)
                   const Padding(
@@ -796,14 +763,12 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
           maxLines: 8,
           decoration: const InputDecoration(
             labelText: 'Thành viên — mỗi dòng một người',
-            helperText:
-                'Người đầu tiên là bạn và quản lý nhóm mẫu. Tên có thể trùng.',
+            helperText: 'Dòng đầu tiên là bạn.',
           ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Dùng quỹ chung'),
-          subtitle: const Text('Bật nếu nhóm góp tiền vào quỹ để chi chung.'),
           value: fundEnabled,
           onChanged: (value) => setState(() => fundEnabled = value),
         ),

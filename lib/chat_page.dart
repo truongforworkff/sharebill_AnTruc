@@ -98,7 +98,7 @@ class _ChatPageState extends State<ChatPage> {
             Text(g?.name ?? 'Chat nhóm', overflow: TextOverflow.ellipsis),
             if (g != null)
               Text(
-                '${g.members.length} thành viên · Chat nhóm',
+                '${g.members.length} thành viên · Chỉ lưu trên máy',
                 style: const TextStyle(fontSize: 12),
               ),
           ],
@@ -131,14 +131,6 @@ class _ChatPageState extends State<ChatPage> {
             constraints: const BoxConstraints(maxWidth: 620),
             child: Column(
               children: [
-                // shortcut: chat is local, use authenticated server delivery before enabling messages across devices.
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text(
-                    'Bản thử nghiệm · Tin nhắn chỉ lưu trên thiết bị này.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
-                ),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -178,11 +170,6 @@ class _ChatPageState extends State<ChatPage> {
                                       fontWeight: FontWeight.bold,
                                       fontSize: 20,
                                     ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  Text(
-                                    'Rủ đi ăn, chốt giờ hẹn, chuyện gì của nhóm cũng có chỗ ở đây.',
-                                    textAlign: TextAlign.center,
                                   ),
                                 ],
                               ),
@@ -234,7 +221,7 @@ class _ChatPageState extends State<ChatPage> {
                                       Text(m.text),
                                       const SizedBox(height: 8),
                                       Text(
-                                        '$stamp${mine ? ' · Đã lưu trên máy' : ''}',
+                                        stamp,
                                         style: const TextStyle(
                                           fontSize: 10,
                                           color: Colors.black54,
@@ -271,7 +258,6 @@ class _ChatPageState extends State<ChatPage> {
                                 textCapitalization:
                                     TextCapitalization.sentences,
                                 decoration: const InputDecoration(
-                                  labelText: 'Tin nhắn',
                                   hintText: 'Nhắn cả nhóm…',
                                   counterText: '',
                                 ),

@@ -13,18 +13,19 @@ groups[2].state.bills.push({id:2,title:'Ăn sáng Đà Lạt',amount:630000,ids:
 function defaultPayer(){const g=groups.find(g=>g.id===activeGroupId);return Math.max(0,g.access?.members.findIndex(m=>m.id===g.creatorId)??0);}
 function allContacts(){groups.find(g=>g.id===activeGroupId).state=captureGroup();return Money.contactDebts(groups,'me');}
 function contactTotals(owe,receive){return `<div class="summary"><div class="stat"><span class="label">Bạn nợ</span><strong class="orange">${fmt(owe)}</strong></div><div class="stat"><span class="label">Nợ bạn</span><strong>${fmt(receive)}</strong></div></div>`;}
+function contactAmounts(owe,receive){return `<span class="member-amounts" aria-label="Bạn cần trả ${fmt(owe)}, cần thu ${fmt(receive)}">${owe?`<b class="payable">${balanceMoney(-owe)}</b>`:''}${receive?`<b class="receivable">${balanceMoney(receive)}</b>`:''}${!owe&&!receive?'<b class="zero-balance">0Đ</b>':''}</span>`;}
 function contactsPage(){
  const contacts=allContacts(),owed=contacts.reduce((s,c)=>s+c.owe,0),receive=contacts.reduce((s,c)=>s+c.receive,0);
- return `<div class="page-title"><p class="section-eyebrow">TẤT CẢ ${groups.length} NHÓM ĐÃ THAM GIA</p><h2>Công nợ với từng người</h2><p class="sub">Cùng một người, xem chung mọi khoản.</p></div>${contactTotals(owed,receive)}<p class="note">Hai tổng giữ riêng chiều trả và chiều thu. Chạm một người để xem các nhóm chung và số chênh lệch.</p><div class="contact-section-label"><strong>Người có công nợ</strong><span>${contacts.filter(c=>c.owe||c.receive).length} người</span></div>${contacts.filter(c=>c.owe||c.receive).map(c=>`<button class="contact-card" data-action="contact-detail" data-id="${c.id}"><span class="contact-heading"><span class="avatar">${esc(c.name[0])}</span><span><strong>${esc(c.name)}</strong><small>${c.groups.length} nhóm chung</small></span><span class="contact-arrow">→</span></span><span class="group-money"><span>Bạn nợ <b class="orange">${fmt(c.owe)}</b></span><span>${esc(c.name)} nợ bạn <b>${fmt(c.receive)}</b></span></span></button>`).join('')||'<div class="empty">Bạn không còn công nợ với ai.</div>'}<p class="footer-note">Chỉ tổng hợp công nợ cá nhân. Quỹ và tiền ứng cho quỹ xem tại từng nhóm.</p>`;
+ return `<div class="page-title"><h2>Với từng người</h2></div>${contactTotals(owed,receive)}${contacts.filter(c=>c.owe||c.receive).map(c=>`<button class="contact-card" data-action="contact-detail" data-id="${c.id}"><span class="contact-heading"><span class="avatar">${esc(c.name[0])}</span><span><strong>${esc(c.name)}</strong><small>${c.groups.length} nhóm chung</small></span>${contactAmounts(c.owe,c.receive)}<span class="contact-arrow" aria-hidden="true">›</span></span></button>`).join('')||'<div class="empty">Bạn không còn công nợ với ai.</div>'}`;
 }
 function contactDetail(id){
  const c=allContacts().find(c=>c.id===id);if(!c)return;
  const net=c.receive-c.owe;
- show(`<h2 class="sheet-title">Bạn & ${esc(c.name)}</h2><p class="sheet-sub">Công nợ trên ${c.groups.length} nhóm chung</p>${contactTotals(c.owe,c.receive)}<div class="net-contact"><small>Chênh lệch tổng hợp</small><strong>${net>0?c.name+' nợ bạn':net<0?'Bạn nợ '+c.name:'Hai chiều bằng nhau'}${net?' '+fmt(Math.abs(net)):''}</strong><p>Đây là số tham khảo sau đối trừ hai chiều, chưa phải giao dịch tất toán.</p></div><h3 class="section-heading">Chi tiết theo nhóm</h3>${c.groups.map(g=>`<button class="group-option" data-action="contact-group" data-id="${g.id}"><span class="group-option-top"><strong>${esc(g.name)}</strong><span>Mở nhóm →</span></span><span class="group-money"><span>Bạn nợ <b class="orange">${fmt(g.owe)}</b></span><span>${esc(c.name)} nợ bạn <b>${fmt(g.receive)}</b></span></span></button>`).join('')}<div class="note">Tổng hợp không sửa sổ của các nhóm. Thanh toán được ghi nhận trong nhóm tương ứng để tránh trừ tiền hai lần.</div>`);
+ show(`<h2 class="sheet-title">Bạn & ${esc(c.name)}</h2><p class="sheet-sub">Công nợ trên ${c.groups.length} nhóm chung</p>${contactTotals(c.owe,c.receive)}<div class="net-contact"><small>Chênh lệch tổng hợp</small><strong>${net>0?c.name+' nợ bạn':net<0?'Bạn nợ '+c.name:'Hai chiều bằng nhau'}${net?' '+fmt(Math.abs(net)):''}</strong><p>Tham khảo · Chưa tất toán.</p></div><h3 class="section-heading">Chi tiết theo nhóm</h3>${c.groups.map(g=>`<button class="group-option" data-action="contact-group" data-id="${g.id}"><span class="group-option-top"><strong>${esc(g.name)}</strong>${contactAmounts(g.owe,g.receive)}<span aria-hidden="true">›</span></span></button>`).join('')}<div class="note">Thanh toán trong từng nhóm.</div>`);
 }
 function groupsPage(){
  groups.find(g=>g.id===activeGroupId).state=captureGroup();
- return `<div class="page-title groups-title"><p class="section-eyebrow">CHUNG CUỘC VUI</p><h2>Nhóm của bạn</h2><p class="sub">${groups.length} nhóm · Chọn nhóm để xem bill và công nợ.</p></div>${groups.map(g=>{const s=g.state,t=Money.personalDebts(s.bills,s.payments,s.names.length,0);return `<button class="group-option" data-action="switch-group" data-id="${g.id}"><span class="group-option-top"><span class="group-avatar">${esc(g.name[0])}</span><strong>${esc(g.name)}</strong><span aria-hidden="true">→</span></span><small>${s.names.length} thành viên · ${esc(g.kind)}</small><span class="group-money"><span>Tổng nợ <b class="orange">${fmt(t.owe)}</b></span><span>Tổng cần thu <b>${fmt(t.receive)}</b></span></span></button>`;}).join('')}`;
+ return `<div class="page-title groups-title"><h2>Nhóm của bạn</h2></div>${groups.map(g=>{const s=g.state,t=Money.personalDebts(s.bills,s.payments,s.names.length,0);return `<button class="group-option" data-action="switch-group" data-id="${g.id}"><span class="group-option-top"><span class="group-avatar">${esc(g.name[0])}</span><strong>${esc(g.name)}</strong><span aria-hidden="true">→</span></span><small>${s.names.length} thành viên</small><span class="group-money"><span>Tổng nợ <b class="orange">${fmt(t.owe)}</b></span><span>Tổng cần thu <b>${fmt(t.receive)}</b></span></span></button>`;}).join('')}`;
 }
 function createGroup(groupLabel,people,useFund=false){
  const label=groupLabel.trim(),memberNames=people.split('\n').map(n=>n.trim()).filter(Boolean);
@@ -41,10 +42,10 @@ function createGroup(groupLabel,people,useFund=false){
  return g;
 }
 function createGroupForm(){
- show(`<h2 class="sheet-title">Tạo nhóm</h2><p class="sheet-sub">Thêm hội bạn, bắt đầu một cuộc vui.</p><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Người đầu tiên là bạn và quản lý nhóm mẫu. Tên có thể trùng.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong><small>Bật nếu nhóm góp tiền vào quỹ để chi chung.</small></span></label><p class="error" id="group-error" role="alert"></p><button class="primary" type="submit">Tạo nhóm</button><button class="secondary spaced" type="button" data-action="close">Để sau</button></form>`);
+ show(`<h2 class="sheet-title">Tạo nhóm</h2><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Dòng đầu tiên là bạn.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong></span></label><p class="error" id="group-error" role="alert"></p><button class="primary" type="submit">Tạo nhóm</button><button class="secondary spaced" type="button" data-action="close">Để sau</button></form>`);
  $('#create-group-form').onsubmit=e=>{
   e.preventDefault();
-  try{createGroup(e.target.elements.namedItem('groupName').value,e.target.elements.namedItem('people').value,e.target.elements.namedItem('useFund').checked===true);toast('Đã tạo nhóm. Thêm bill đầu tiên nhé!');}
+  try{createGroup(e.target.elements.namedItem('groupName').value,e.target.elements.namedItem('people').value,e.target.elements.namedItem('useFund').checked===true);toast('Đã tạo nhóm.');}
   catch(error){$('#group-error').textContent=error.message;}
  };
 }
@@ -54,8 +55,8 @@ function switchGroup(id){
  ({fundEnabled,names,bills,payments,deposits,refunded,pendingContributions,fundEvents,policy,proposal,period,closedPeriods,feedback,notifications,notificationEnabled,invitation,policyHistory,feedbackSequence}=next.state);
  activeGroupId=id;groupName=next.name;all=names.map((_,i)=>i);draft=null;receiptUrl=null;
  $('.group-picker strong').textContent=groupName;
- $('.group-picker small').textContent=names.length+' thành viên · Đổi nhóm ('+groups.length+')';
- close();go('home');toast('Đang xem '+groupName);
+ $('.group-picker small').textContent=names.length+' thành viên';
+ close();go('home');
 }
 Object.assign(actions,{contacts:()=>go('contacts'),'contact-detail':b=>contactDetail(b.dataset.id),'contact-group':b=>{switchGroup(b.dataset.id);},groups:()=>go('groups'),'create-group':createGroupForm,'switch-group':b=>switchGroup(b.dataset.id)});
 

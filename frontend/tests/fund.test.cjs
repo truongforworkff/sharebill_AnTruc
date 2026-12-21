@@ -57,6 +57,7 @@ vm.runInContext(`
   elements.set('#payer-field',{classList:{toggle(){}}});
   updateSplit();
   assert.equal(form.source.value,'personal');
+  assert.equal($('#source-field').hidden,true);
   assert.doesNotMatch(form.source.innerHTML,/value="fund"|value="advance"/);
   submit();
   assert.equal(draft.source,'personal');

@@ -82,9 +82,13 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.text('Cần thu')).style!.color,
-      Colors.white,
+      const Color(0xff1c1c1e),
     );
     expect(tester.widget<Text>(find.text('Cần thu')).style!.fontSize, 10);
+    expect(
+      tester.getTopLeft(find.text('Cần thu')).dx,
+      lessThan(tester.getTopLeft(find.text('2.100.000vnd')).dx),
+    );
     final ownRow = find.byType(ExpansionTile).first;
     await tester.ensureVisible(ownRow);
     await tester.tap(find.descendant(of: ownRow, matching: find.text('Bạn')));
@@ -112,10 +116,17 @@ void main() {
     expect(find.text('150.000vnd'), findsWidgets);
     expect(find.text('750.000vnd'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Với từng người'));
+    await tester.pumpAndSettle();
+    expect(find.text('470.000vnd'), findsOneWidget);
+    expect(find.textContaining('Bạn nợ 0 đ'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);
     await tester.pumpAndSettle();
-    final members = find.textContaining('Cả nhóm ·');
+    final members = find.textContaining('Thành viên (');
     await tester.scrollUntilVisible(
       members,
       400,

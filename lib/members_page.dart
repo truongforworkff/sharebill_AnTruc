@@ -352,7 +352,7 @@ class _MembersPageState extends State<MembersPage> {
                         child: ListTile(
                           title: Text(m.name),
                           subtitle: Text(
-                            'Hồ sơ ${entry.key + 1} · ${m.accountId == null ? 'Chưa đăng ký' : 'Có tài khoản'}',
+                            '${m.accountId == null ? 'Chưa đăng ký' : 'Đã tham gia'}${g.members.where((x) => x.name == m.name).length > 1 ? ' · Hồ sơ ${entry.key + 1}' : ''}',
                           ),
                           trailing: TextButton(
                             onPressed: actor != g.treasurer
