@@ -74,9 +74,9 @@ function addBill(data=null){
  <div class="bill-amount"><span>VND</span><input class="amount" name="amount" type="number" inputmode="numeric" aria-label="Tổng tiền bill (VND)" min="1" max="100000000" step="1" placeholder="0" required></div>
  <div class="bill-basics">
  <input name="title" aria-label="Tên khoản chi" placeholder="Ăn gì, chơi ở đâu?" maxlength="70" required>
- <div class="bill-photo-row"><label class="upload">${icon('photo')}<span id="receipt-label">${receiptUrl?'Đổi ảnh':'Thêm ảnh'}</span><input id="receipt" type="file" accept="image/*" aria-label="Chọn ảnh hóa đơn">${icon('plus')}</label><button type="button" id="remove-receipt" aria-label="Bỏ ảnh hóa đơn" ${receiptUrl?'':'hidden'}>×</button></div>
- <div id="receipt-preview" ${receiptUrl?'':'hidden'}>${receiptUrl?`<img src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}</div>
  </div>
+ <div class="bill-photo-row"><label class="upload"><span class="photo-symbol" aria-hidden="true">${icon('photo')}${icon('plus')}</span><span id="receipt-label">${receiptUrl?'Đổi ảnh':'Thêm ảnh'}</span><input id="receipt" type="file" accept="image/*" aria-label="Chọn ảnh hóa đơn"></label><button type="button" id="remove-receipt" aria-label="Bỏ ảnh hóa đơn" ${receiptUrl?'':'hidden'}>×</button></div>
+ <div id="receipt-preview" ${receiptUrl?'':'hidden'}>${receiptUrl?`<img src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}</div>
  <div class="bill-split-mode" role="radiogroup" aria-label="Cách chia"><label><input type="radio" name="splitMode" value="equal" checked><span>Chia đều</span></label><label><input type="radio" name="splitMode" value="manual"><span>Tự nhập</span></label></div>
  <div class="heading"><h3>Chia cho</h3><button type="button" class="text-btn" data-action="select-all">Tất cả</button></div>
  <div class="member-grid">${names.map((n,i)=>`<label class="member-choice"><input type="checkbox" name="member" value="${i}" aria-label="${esc(n)}" ${i<5?'checked':''}><span>${esc(n)}</span></label>`).join('')}</div>

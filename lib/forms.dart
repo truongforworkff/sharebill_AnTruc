@@ -86,88 +86,145 @@ class _EvidencePickerState extends State<EvidencePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(14),
-    clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      onTap: busy || widget.readingAmount ? null : pick,
-      leading: widget.value == null
-          ? const Icon(CupertinoIcons.photo, color: Color(0xff0066cc))
-          : IconButton(
-              tooltip: 'Xem ảnh đã chọn',
-              padding: EdgeInsets.zero,
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  scrollable: true,
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.sizeOf(context).height * .45,
+  Widget build(BuildContext context) {
+    final working = busy || widget.readingAmount;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (widget.value != null)
+            Tooltip(
+              message: 'Xem ảnh đã chọn',
+              child: CupertinoButton(
+                minimumSize: const Size(44, 44),
+                padding: EdgeInsets.zero,
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    scrollable: true,
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * .45,
+                          ),
+                          child: Image.memory(
+                            base64Decode(widget.value!),
+                            fit: BoxFit.contain,
+                          ),
                         ),
-                        child: Image.memory(
-                          base64Decode(widget.value!),
-                          fit: BoxFit.contain,
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Ảnh chưa xác thực ngân hàng.',
+                          style: TextStyle(fontSize: 12),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Ảnh chưa xác thực ngân hàng.',
-                        style: TextStyle(fontSize: 12),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Đóng'),
                       ),
                     ],
                   ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Đóng'),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.memory(
+                    base64Decode(widget.value!),
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    semanticLabel: 'Chứng từ đã chọn',
+                  ),
+                ),
+              ),
+            ),
+          CupertinoButton(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            borderRadius: BorderRadius.circular(28),
+            color: const Color(0xffe5effa),
+            foregroundColor: const Color(0xff0066cc),
+            onPressed: working ? null : pick,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (working)
+                  const CupertinoActivityIndicator(radius: 10)
+                else
+                  const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Icon(CupertinoIcons.photo, size: 22),
+                        Positioned(
+                          right: -2,
+                          bottom: -1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xff0066cc),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Icon(
+                                CupertinoIcons.plus,
+                                size: 9,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    widget.readingAmount
+                        ? 'Đang đọc số tiền…'
+                        : busy
+                        ? 'Đang mở ảnh…'
+                        : widget.value == null
+                        ? 'Thêm ảnh'
+                        : 'Đổi ảnh',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
-              icon: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.memory(
-                  base64Decode(widget.value!),
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
-                  semanticLabel: 'Chứng từ đã chọn',
+              ],
+            ),
+          ),
+          if (widget.value != null && !working)
+            Tooltip(
+              message: 'Bỏ ảnh',
+              child: CupertinoButton(
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.all(12),
+                borderRadius: BorderRadius.circular(22),
+                color: const Color(0xffe5e5ea),
+                foregroundColor: const Color(0xff6c6c70),
+                onPressed: () => widget.onChanged(null),
+                child: const Icon(
+                  CupertinoIcons.xmark,
+                  size: 20,
+                  semanticLabel: 'Bỏ ảnh',
                 ),
               ),
             ),
-      title: Text(
-        widget.readingAmount
-            ? 'Đang đọc số tiền…'
-            : busy
-            ? 'Đang mở ảnh…'
-            : widget.value == null
-            ? 'Thêm ảnh'
-            : 'Đổi ảnh',
-        style: const TextStyle(fontSize: 15, color: Color(0xff0066cc)),
+        ],
       ),
-      trailing: busy || widget.readingAmount
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : widget.value == null
-          ? const Icon(CupertinoIcons.plus, size: 18, color: Color(0xff8e8e93))
-          : IconButton(
-              tooltip: 'Bỏ ảnh',
-              onPressed: () => widget.onChanged(null),
-              icon: const Icon(
-                CupertinoIcons.xmark_circle_fill,
-                color: Color(0xff8e8e93),
-                size: 20,
-              ),
-            ),
-    ),
-  );
+    );
+  }
 }
 
 Widget amountField(
@@ -500,39 +557,31 @@ class _ExpensePageState extends State<ExpensePage> {
               borderRadius: BorderRadius.circular(14),
               child: ColoredBox(
                 color: Colors.white,
-                child: Column(
-                  children: [
-                    Semantics(
-                      label: 'Tên khoản chi',
-                      child: TextField(
-                        key: const ValueKey('bill-title'),
-                        controller: title,
-                        maxLength: 120,
-                        decoration: const InputDecoration(
-                          hintText: 'Ăn gì, chơi ở đâu?',
-                          counterText: '',
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.all(16),
-                        ),
-                      ),
+                child: Semantics(
+                  label: 'Tên khoản chi',
+                  child: TextField(
+                    key: const ValueKey('bill-title'),
+                    controller: title,
+                    maxLength: 120,
+                    decoration: const InputDecoration(
+                      hintText: 'Ăn gì, chơi ở đâu?',
+                      counterText: '',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.all(16),
                     ),
-                    const Divider(
-                      height: 1,
-                      indent: 16,
-                      color: Color(0xfff2f2f7),
-                    ),
-                    EvidencePicker(
-                      value: evidence,
-                      readingAmount: reading,
-                      onBusyChanged: (value) => setState(() => picking = value),
-                      onChanged: scanEvidence,
-                    ),
-                  ],
+                  ),
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+            EvidencePicker(
+              value: evidence,
+              readingAmount: reading,
+              onBusyChanged: (value) => setState(() => picking = value),
+              onChanged: scanEvidence,
             ),
             if (scanMessage != null) ...[
               const SizedBox(height: 12),

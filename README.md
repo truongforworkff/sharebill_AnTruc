@@ -114,7 +114,7 @@ Ba nhóm mẫu HTML/Flutter đều minh họa Bạn ứng tiền và cần thu c
 
 ### Giao diện tinh gọn (21/12/2026)
 
-Các màn nhóm, công nợ, bill, quỹ, chat và thông báo dùng nền xám nhạt, danh sách trắng và thao tác chính màu xanh. Bỏ slogan, nhãn lặp, badge trang trí và hướng dẫn thao tác hiển nhiên. Giữ thông tin chờ xác nhận, lỗi, nhãn nhập liệu và trạng thái bản thử nghiệm tại nơi liên quan. Công nợ từng người dùng số VND có dấu theo góc nhìn của bạn; Cần thu/Cần trả nằm bên trái số tiền, chữ nhỏ màu đen, không nền. Số tiền của chính bạn dùng xanh dương; các thành viên khác giữ âm đỏ/dương xanh lá. Form Thêm bill có số tiền lớn, hàng thêm ảnh với xem trước/đổi/bỏ, thanh Chia đều/Tự nhập và chọn người gọn. Flutter gộp ngày/ghi chú vào Thêm chi tiết, phần chia chi tiết mở khi cần. Đã cập nhật bản HTML và mã Flutter; chưa build APK/iOS mới.
+Các màn nhóm, công nợ, bill, quỹ, chat và thông báo dùng nền xám nhạt, danh sách trắng và thao tác chính màu xanh. Bỏ slogan, nhãn lặp, badge trang trí và hướng dẫn thao tác hiển nhiên. Giữ thông tin chờ xác nhận, lỗi, nhãn nhập liệu và trạng thái bản thử nghiệm tại nơi liên quan. Công nợ từng người dùng số VND có dấu theo góc nhìn của bạn; Cần thu/Cần trả nằm bên trái số tiền, chữ nhỏ màu đen, không nền. Số tiền của chính bạn dùng xanh dương; các thành viên khác giữ âm đỏ/dương xanh lá. Form Thêm bill có số tiền lớn, nút thêm ảnh dạng viên bo tròn, tách khỏi ô tên, có xem trước/đổi/bỏ, thanh Chia đều/Tự nhập và chọn người gọn. Flutter gộp ngày/ghi chú vào Thêm chi tiết, phần chia chi tiết mở khi cần. Đã cập nhật bản HTML và mã Flutter; chưa build APK/iOS mới.
 
 ### Form trên màn hình iPhone (21/12/2026)
 
@@ -123,3 +123,7 @@ HTML tách vùng nội dung cuộn và thanh thao tác cố định cho Thêm bi
 Đã kiểm tra bằng trình duyệt ở chiều rộng 320, 375, 390, 393, 402, 414, 428, 430 và 440 px; màn ngang 844×390; vùng còn lại 320×300 khi nhập liệu. Widget test bổ sung nhóm 10 người/tên dài, tiền 100.000.000đ, chữ 200%, vùng an toàn và bàn phím giả lập. Cần kiểm tra bổ sung Safari và bàn phím trên iPhone thật trước phát hành; chưa tạo APK/IPA mới.
 
 Web dùng [VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) để căn sheet theo vùng đang nhìn thấy khi bàn phím mở, kết hợp [safe-area qua env()](https://developer.mozilla.org/en-US/docs/Web/CSS/env). Kiểm tra logic bàn phím/pan/zoom nằm trong `frontend/tests/viewport.test.cjs`.
+
+### Nút ảnh và focus khi chạm (21/12/2026)
+
+Nút ảnh dùng nền xanh nhạt, biểu tượng ảnh kèm dấu cộng, vùng chạm tối thiểu 44px; Flutter dùng CupertinoButton, có phản hồi khi nhấn và khóa đổi/bỏ ảnh trong lúc đọc. Web không để lại khung viền khi bấm/chạm ô nhập, chip hay nút; Tab/Shift+Tab và phím mũi tên vẫn hiện focus rõ. Giữ nguyên con trỏ nhập, tên truy cập và thông báo lỗi. Đã kiểm tra trên trình duyệt và widget test; chưa kiểm tra Safari/iPhone thật.

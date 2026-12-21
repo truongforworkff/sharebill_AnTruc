@@ -173,10 +173,10 @@ nav#nav button{color:#6c6c70}
 
 /* Bill editor: one amount, compact choices, optional photo. */
 .member-amounts.own b{color:#0066cc}
-.upload{position:relative;justify-content:flex-start;min-height:54px;padding:12px 16px;border:0;border-radius:14px;background:#fff;color:#0066cc;font-size:15px;font-weight:400}
+.upload{position:relative;display:inline-flex;justify-content:flex-start;max-width:100%;min-height:44px;padding:10px 16px;gap:8px;border:0;border-radius:24px;background:#e5effa;color:#0066cc;font-size:15px;font-weight:500;-webkit-tap-highlight-color:transparent}
 .upload>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .upload input[type=file],.bill-split-mode input,#bill-form .member-choice input{position:absolute;width:1px;height:1px;min-height:0!important;padding:0!important;margin:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
-.upload:focus-within,.bill-split-mode label:focus-within,#bill-form .member-choice:focus-within{outline:2px solid #0066cc;outline-offset:2px}
+.upload:has(input:focus-visible),.bill-split-mode label:has(input:focus-visible),#bill-form .member-choice:has(input:focus-visible){outline:2px solid #0066cc;outline-offset:-2px}
 #bill-form .bill-amount{text-align:center;margin:8px 0 24px}
 .bill-amount>span{font-size:12px;color:#6c6c70}
 #bill-form input.amount{appearance:textfield;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;font-size:42px;font-weight:600;letter-spacing:-1.5px;margin:0;padding:4px 0;min-height:60px;color:#1c1c1e}
@@ -184,11 +184,13 @@ nav#nav button{color:#6c6c70}
 #bill-form input.amount::placeholder{color:#aeaeb2}
 .bill-basics,.bill-payment,#manual-shares{background:#fff;border-radius:14px;overflow:hidden}
 #bill-form input[name=title]{border:0;border-radius:0;margin:0;padding:16px;min-height:54px;font-size:16px}
-.bill-photo-row{display:flex;align-items:center;border-top:1px solid #f2f2f7;margin-left:16px}
-.bill-photo-row .upload{flex:1;min-width:0;padding-left:0;border-radius:0}
-.bill-photo-row .upload>svg:last-child{width:16px;color:#8e8e93}
-#remove-receipt{background:transparent;color:#8e8e93;font-size:24px;min-width:44px;min-height:44px}
-#receipt-preview{padding:0 16px 16px}#receipt-preview img{display:block;width:100%;height:140px;object-fit:contain;border-radius:8px;background:#f2f2f7}
+.bill-photo-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
+.upload>.photo-symbol{position:relative;flex:0 0 24px;width:24px;height:24px;overflow:visible}
+.photo-symbol>svg:first-child{position:absolute;left:0;top:1px;width:21px;height:21px}
+.photo-symbol>svg:last-child{position:absolute;right:-2px;bottom:-1px;width:13px;height:13px;padding:1px;border-radius:50%;background:#0066cc;color:white;stroke-width:2.2}
+.upload:active,#remove-receipt:active{opacity:.55}
+#remove-receipt{background:#e5e5ea;color:#6c6c70;border-radius:50%;font-size:24px;width:44px;height:44px;flex:none}
+#receipt-preview{margin-top:12px;padding:8px;background:white;border-radius:16px}#receipt-preview img{display:block;width:100%;height:140px;object-fit:contain;border-radius:10px}
 .bill-split-mode{display:flex;background:#e5e5ea;border-radius:10px;padding:3px;margin:24px 0 16px;gap:3px}
 .bill-split-mode label{position:relative;flex:1;cursor:pointer}
 .bill-split-mode span{display:block;text-align:center;padding:10px 4px;border-radius:8px;font-size:14px;font-weight:500;color:#1c1c1e}
@@ -219,6 +221,12 @@ nav#nav button{color:#6c6c70}
 
 body:has(dialog[open]){overflow:hidden}
 dialog{scrollbar-width:none}dialog::-webkit-scrollbar{display:none}
+
+/* Keyboard focus remains visible; tapping never leaves a rectangular ring. */
+:is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #0066cc;outline-offset:-2px}
+html[data-focus=pointer] :is(button,a,input,select,textarea,summary):focus,
+html[data-focus=pointer] :is(.upload,.bill-split-mode label,#bill-form .member-choice):focus-within{outline:none}
+.bill-split-mode label,#bill-form .member-choice{-webkit-tap-highlight-color:transparent}
 
 /* Shared mobile sheets: only the body scrolls; actions stay in the visible viewport. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -464,9 +472,9 @@ function addBill(data=null){
  <div class="bill-amount"><span>VND</span><input class="amount" name="amount" type="number" inputmode="numeric" aria-label="Tổng tiền bill (VND)" min="1" max="100000000" step="1" placeholder="0" required></div>
  <div class="bill-basics">
  <input name="title" aria-label="Tên khoản chi" placeholder="Ăn gì, chơi ở đâu?" maxlength="70" required>
- <div class="bill-photo-row"><label class="upload">${icon('photo')}<span id="receipt-label">${receiptUrl?'Đổi ảnh':'Thêm ảnh'}</span><input id="receipt" type="file" accept="image/*" aria-label="Chọn ảnh hóa đơn">${icon('plus')}</label><button type="button" id="remove-receipt" aria-label="Bỏ ảnh hóa đơn" ${receiptUrl?'':'hidden'}>×</button></div>
- <div id="receipt-preview" ${receiptUrl?'':'hidden'}>${receiptUrl?`<img src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}</div>
  </div>
+ <div class="bill-photo-row"><label class="upload"><span class="photo-symbol" aria-hidden="true">${icon('photo')}${icon('plus')}</span><span id="receipt-label">${receiptUrl?'Đổi ảnh':'Thêm ảnh'}</span><input id="receipt" type="file" accept="image/*" aria-label="Chọn ảnh hóa đơn"></label><button type="button" id="remove-receipt" aria-label="Bỏ ảnh hóa đơn" ${receiptUrl?'':'hidden'}>×</button></div>
+ <div id="receipt-preview" ${receiptUrl?'':'hidden'}>${receiptUrl?`<img src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}</div>
  <div class="bill-split-mode" role="radiogroup" aria-label="Cách chia"><label><input type="radio" name="splitMode" value="equal" checked><span>Chia đều</span></label><label><input type="radio" name="splitMode" value="manual"><span>Tự nhập</span></label></div>
  <div class="heading"><h3>Chia cho</h3><button type="button" class="text-btn" data-action="select-all">Tất cả</button></div>
  <div class="member-grid">${names.map((n,i)=>`<label class="member-choice"><input type="checkbox" name="member" value="${i}" aria-label="${esc(n)}" ${i<5?'checked':''}><span>${esc(n)}</span></label>`).join('')}</div>
@@ -740,6 +748,19 @@ window.addEventListener('hashchange',openInviteHash);openInviteHash();
  document.addEventListener('focusin',()=>requestAnimationFrame(keepInputVisible));
  sync();
 })();
+
+</script>
+<script>
+// Pointer focus keeps the caret; keyboard navigation keeps a visible focus ring.
+document.addEventListener('pointerdown',()=>{
+ document.documentElement.dataset.focus='pointer';
+},true);
+document.addEventListener('keydown',event=>{
+ if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&
+    (event.key==='Tab'||event.key.startsWith('Arrow'))){
+  delete document.documentElement.dataset.focus;
+ }
+},true);
 
 </script>
 </body></html>

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,12 +48,22 @@ void main() {
 
   Finder getAmount() => find.byKey(const ValueKey('bill-amount'));
 
-  testWidgets('Photo row previews and removes the selected evidence', (
+  testWidgets('Photo controls preview and remove at 320px with large text', (
     tester,
   ) async {
     String? selected = image;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => EvidencePicker(
@@ -75,6 +86,39 @@ void main() {
     expect(selected, isNull);
     expect(find.text('Thêm ảnh'), findsOneWidget);
     expect(find.byTooltip('Bỏ ảnh'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Photo action stays disabled while OCR is reading', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: EvidencePicker(
+            value: image,
+            readingAmount: true,
+            onChanged: (_) => fail('Cannot replace the photo during OCR'),
+          ),
+        ),
+      ),
+    );
+    final action = find.widgetWithText(CupertinoButton, 'Đang đọc số tiền…');
+    expect(tester.widget<CupertinoButton>(action).onPressed, isNull);
+    expect(find.byTooltip('Bỏ ảnh'), findsNothing);
+    expect(find.byTooltip('Xem ảnh đã chọn'), findsOneWidget);
+    await tester.tap(action);
+    await tester.pump();
     expect(tester.takeException(), isNull);
   });
 
