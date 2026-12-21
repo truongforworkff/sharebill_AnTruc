@@ -464,22 +464,26 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             if (owe > 0)
                               Text(
-                                'Trả ${money(owe)}',
+                                '${member.id == actor ? 'Cần trả ' : '−'}${compactMoney(owe)}',
+                                semanticsLabel:
+                                    '${member.name} cần trả ${money(owe)}',
                                 textAlign: TextAlign.right,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xffa85332),
+                                  color: Color(0xffc62828),
                                 ),
                               ),
                             if (receive > 0)
                               Text(
-                                'Thu ${money(receive)}',
+                                '${member.id == actor ? 'Cần thu ' : '+'}${compactMoney(receive)}',
+                                semanticsLabel:
+                                    '${member.name} cần thu ${money(receive)}',
                                 textAlign: TextAlign.right,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xff0066cc),
+                                  color: Color(0xff168044),
                                 ),
                               ),
                             if (owe == 0 && receive == 0)
@@ -487,7 +491,7 @@ class _HomePageState extends State<HomePage> {
                                 '0Đ',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xff6c6c70),
+                                  color: Color(0xff168044),
                                 ),
                               ),
                           ],
@@ -512,7 +516,14 @@ class _HomePageState extends State<HomePage> {
                               ? 'Trả cho ${g.memberName(t.to)}'
                               : 'Thu từ ${g.memberName(t.from)}',
                         ),
-                        subtitle: Text(money(t.amount)),
+                        subtitle: Text(
+                          money(t.amount),
+                          style: TextStyle(
+                            color: t.from == member.id
+                                ? const Color(0xffc62828)
+                                : const Color(0xff168044),
+                          ),
+                        ),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(

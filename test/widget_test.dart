@@ -4,8 +4,24 @@ import 'package:sembast/sembast_memory.dart';
 import 'package:sharebill_antruc/main.dart';
 import 'package:sharebill_antruc/repository.dart';
 import 'package:sharebill_antruc/demo.dart';
+import 'package:sharebill_antruc/forms.dart';
 
 void main() {
+  test('Compact balances preserve exact dong amounts', () {
+    for (final (amount, text) in [
+      (0, '0Đ'),
+      (200000, '200k'),
+      (2100000, '2,1tr'),
+      (1360000, '1,36tr'),
+      (1001000, '1,001tr'),
+      (200001, '200.001 đ'),
+      (1000001, '1.000.001 đ'),
+      (500, '500 đ'),
+      (-200000, '−200k'),
+    ]) {
+      expect(compactMoney(amount), text);
+    }
+  });
   testWidgets('Group shows each member balance and fund only when enabled', (
     tester,
   ) async {
@@ -51,6 +67,16 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Công nợ'), findsNothing);
+    expect(find.text('Cần thu 2,1tr'), findsOneWidget);
+    expect(find.text('−200k'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('Cần thu 2,1tr')).style!.color,
+      const Color(0xff168044),
+    );
+    expect(
+      tester.widget<Text>(find.text('−200k')).style!.color,
+      const Color(0xffc62828),
+    );
     final ownRow = find.byType(ExpansionTile).first;
     await tester.ensureVisible(ownRow);
     await tester.tap(find.descendant(of: ownRow, matching: find.text('Bạn')));
@@ -75,8 +101,8 @@ void main() {
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
     expect(find.text('Quỹ'), findsNothing);
     expect(find.text('Quỹ chung khả dụng'), findsNothing);
-    expect(find.textContaining('Trả '), findsWidgets);
-    expect(find.textContaining('Thu '), findsWidgets);
+    expect(find.text('−150k'), findsWidgets);
+    expect(find.text('Cần thu 750k'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);

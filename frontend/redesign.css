@@ -89,11 +89,10 @@ body[data-view=home] .fund-card .card-bottom button{color:#0066cc;background:#ee
 .member-balance-name>strong{overflow-wrap:anywhere;font-size:15px;font-weight:500}
 .member-balance-name .avatar{height:32px;width:32px;border:0;font-size:13px}
 .member-amounts{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px;font-variant-numeric:tabular-nums}
-.member-amounts>span{display:flex;align-items:baseline;gap:6px}
-.member-amounts small{font-size:12px;color:#6c6c70}
 .member-amounts b{font-size:15px;font-weight:600;white-space:nowrap}
-.member-amounts .receivable{color:#0066cc}
-.member-amounts .zero-balance{color:#6c6c70;font-weight:500}
+.member-balances .payable{color:#c62828}
+.member-balances .receivable{color:#168044}
+.member-amounts .zero-balance{color:#168044;font-weight:500}
 .balance-chevron{color:#8e8e93;font-size:22px;line-height:1;transition:transform .2s ease}
 .member-balance[open] .balance-chevron{transform:rotate(90deg)}
 .member-balance-detail{padding:0 16px 12px;border-top:1px solid var(--line)}
