@@ -23,13 +23,15 @@ for (const file of ['flows.js', 'app.js', 'groups.js']) {
 }
 vm.runInContext(`
   assert.equal(page,'groups');
-  for(const [amount,expected] of [[0,'0Đ'],[200000,'200k'],[2100000,'2,1tr'],[1360000,'1,36tr'],[1001000,'1,001tr'],[200001,'200.001 ₫'],[1000001,'1.000.001 ₫'],[500,'500 ₫']])assert.equal(compactMoney(amount),expected);
-  assert.ok(home().includes('Cần thu 2,1tr'));
-  assert.ok(home().includes('<b>−200k</b>'));
-  const guestRows=memberBalances(true,1);
-  assert.ok(guestRows.includes('Cần trả 200k'));
-  assert.ok(guestRows.includes('<b>+2,1tr</b>'));
-  assert.ok(!guestRows.includes('Cần thu 2,1tr'));
+  for(const [amount,expected] of [[0,'0vnd'],[200000,'200.000vnd'],[-200000,'−200.000vnd'],[2100000,'2.100.000vnd'],[1360000,'1.360.000vnd'],[1001000,'1.001.000vnd'],[200001,'200.001vnd'],[1000001,'1.000.001vnd'],[500,'500vnd']])assert.equal(balanceMoney(amount),expected);
+  const summaryFor=(index,viewer=0)=>[...memberBalances(false,viewer).matchAll(/<summary[^>]*>(.*?)<[/]summary>/g)][index][1];
+  assert.ok(summaryFor(0).includes('<small class="balance-label">Cần thu</small><b>2.100.000vnd</b>'));
+  assert.ok(summaryFor(1).includes('<span class="receivable"><b>200.000vnd</b>'));
+  assert.ok(!summaryFor(1).includes('Cần thu'));
+  assert.ok(summaryFor(1,1).includes('<small class="balance-label">Cần trả</small><b>−200.000vnd</b>'));
+  assert.ok(summaryFor(0,1).includes('<span class="payable"><b>−200.000vnd</b>'));
+  assert.ok(summaryFor(2,1).includes('0Đ'));
+  assert.ok(!memberBalances(true,1).includes('2.100.000vnd'));
 
   for(const g of groups){
     const st=g.state, rows=Money.directTransfers(st.bills,st.payments,st.names.length);
@@ -79,19 +81,23 @@ vm.runInContext(`
   assert.equal(bills[0].amount,300000);
   assert.ok($('#main').innerHTML.includes('Thêm bill</button><section class="member-balances"'));
   assert.match(home(),/aria-label="Tiền cộng dồn từng người"/);
-  assert.ok(home().includes('<span class="payable" title="150.000 ₫"><b>−150k'));
+  assert.ok(home().includes('<span class="receivable"><b>150.000vnd'));
   payments.push({from:1,to:0,amount:50000,status:'pending'});
-  assert.ok(home().includes('<span class="payable" title="150.000 ₫"><b>−150k'));
+  assert.ok(home().includes('<span class="receivable"><b>150.000vnd'));
   payments[0].status='confirmed';
-  assert.ok(home().includes('<span class="payable" title="100.000 ₫"><b>−100k'));
+  assert.ok(home().includes('<span class="receivable"><b>100.000vnd'));
   assert.match(home(),/Thu từ Huy/);
   bills.push({id:2,title:'Huy ứng lại',amount:40000,payer:1,ids:[0],source:'personal'});
-  assert.ok(home().includes('<span class="payable" title="60.000 ₫"><b>−60k'));
+  assert.ok(home().includes('<span class="receivable"><b>60.000vnd'));
   assert.match(home(),/0Đ/);
   bills.push({id:3,title:'Người khác ứng',amount:1000,payer:2,ids:[0],source:'personal'});
-  assert.ok(home().includes('<b>Cần trả 1k</b>'));
-  assert.ok(home().includes('<b>Cần thu 60k</b>'));
-  assert.ok(home().includes('<b>+1k</b>'));
+  assert.ok(summaryFor(0).includes('<small class="balance-label">Cần trả</small><b>−1.000vnd</b>'));
+  assert.ok(summaryFor(0).includes('<small class="balance-label">Cần thu</small><b>60.000vnd</b>'));
+  assert.ok(summaryFor(2).includes('<span class="payable"><b>−1.000vnd</b>'));
+  const beforeUnrelated=memberBalances();
+  bills.push({id:4,title:'Khoản riêng hai Huy',amount:500000,payer:2,ids:[1],source:'personal'});
+  assert.equal(memberBalances(),beforeUnrelated);
+  assert.ok(!memberBalances().includes('+60.000vnd'));
 
   actions.debts();
   assert.match($('#sheet-content').innerHTML,/Thanh toán của bạn/);

@@ -89,6 +89,9 @@ body[data-view=home] .fund-card .card-bottom button{color:#0066cc;background:#ee
 .member-balance-name>strong{overflow-wrap:anywhere;font-size:15px;font-weight:500}
 .member-balance-name .avatar{height:32px;width:32px;border:0;font-size:13px}
 .member-amounts{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px;font-variant-numeric:tabular-nums}
+.member-amounts>span{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.member-amounts .balance-label{font-size:10px;line-height:1.3;font-weight:500;color:#fff;border-radius:5px;padding:2px 6px;background:#168044}
+.member-amounts .payable .balance-label{background:#c62828}
 .member-amounts b{font-size:15px;font-weight:600;white-space:nowrap}
 .member-balances .payable{color:#c62828}
 .member-balances .receivable{color:#168044}

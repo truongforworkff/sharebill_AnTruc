@@ -411,7 +411,9 @@ class _HomePageState extends State<HomePage> {
     ),
   );
   List<Widget> memberBalanceWidgets(BillGroup g) {
-    final transfers = g.directTransfers;
+    final transfers = g.directTransfers
+        .where((t) => t.from == actor || t.to == actor)
+        .toList();
     return [
       const SizedBox(height: 16),
       Card(
@@ -421,11 +423,15 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           children: g.members.asMap().entries.map((entry) {
             final member = entry.value;
-            final owe = transfers
-                .where((t) => t.from == member.id)
+            final own = member.id == actor;
+            final rows = transfers
+                .where((t) => own || t.from == member.id || t.to == member.id)
+                .toList();
+            final owe = rows
+                .where((t) => t.from == actor)
                 .fold<int>(0, (sum, t) => sum + t.amount);
-            final receive = transfers
-                .where((t) => t.to == member.id)
+            final receive = rows
+                .where((t) => t.to == actor)
                 .fold<int>(0, (sum, t) => sum + t.amount);
             return Column(
               children: [
@@ -459,33 +465,52 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(width: 8),
                       Flexible(
+                        flex: 2,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            if (owe > 0)
-                              Text(
-                                '${member.id == actor ? 'Cần trả ' : '−'}${compactMoney(owe)}',
-                                semanticsLabel:
-                                    '${member.name} cần trả ${money(owe)}',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xffc62828),
+                            for (final (amount, label, color) in [
+                              (-owe, 'Cần trả', const Color(0xffc62828)),
+                              (receive, 'Cần thu', const Color(0xff168044)),
+                            ])
+                              if (amount != 0) ...[
+                                if (own)
+                                  Container(
+                                    margin: const EdgeInsets.only(
+                                      top: 2,
+                                      bottom: 3,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: color,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      label,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                Text(
+                                  balanceMoney(amount),
+                                  semanticsLabel: own
+                                      ? 'Bạn $label ${money(amount.abs())}'
+                                      : amount < 0
+                                      ? 'Bạn cần trả ${member.name} ${money(-amount)}'
+                                      : '${member.name} cần trả bạn ${money(amount)}',
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: color,
+                                  ),
                                 ),
-                              ),
-                            if (receive > 0)
-                              Text(
-                                '${member.id == actor ? 'Cần thu ' : '+'}${compactMoney(receive)}',
-                                semanticsLabel:
-                                    '${member.name} cần thu ${money(receive)}',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xff168044),
-                                ),
-                              ),
+                              ],
                             if (owe == 0 && receive == 0)
                               const Text(
                                 '0Đ',
@@ -500,26 +525,26 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                   children: [
-                    if (!transfers.any(
-                      (t) => t.from == member.id || t.to == member.id,
-                    ))
-                      const ListTile(
-                        title: Text('0Đ'),
-                        subtitle: Text('Không còn khoản phải trả hay cần thu.'),
+                    if (rows.isEmpty)
+                      ListTile(
+                        title: const Text('0Đ'),
+                        subtitle: Text(
+                          own
+                              ? 'Không còn khoản phải trả hay cần thu.'
+                              : 'Không còn công nợ với bạn.',
+                        ),
                       ),
-                    for (final t in transfers.where(
-                      (t) => t.from == member.id || t.to == member.id,
-                    ))
+                    for (final t in rows)
                       ListTile(
                         title: Text(
-                          t.from == member.id
+                          t.from == actor
                               ? 'Trả cho ${g.memberName(t.to)}'
                               : 'Thu từ ${g.memberName(t.from)}',
                         ),
                         subtitle: Text(
-                          money(t.amount),
+                          balanceMoney(t.from == actor ? -t.amount : t.amount),
                           style: TextStyle(
-                            color: t.from == member.id
+                            color: t.from == actor
                                 ? const Color(0xffc62828)
                                 : const Color(0xff168044),
                           ),
@@ -529,12 +554,12 @@ class _HomePageState extends State<HomePage> {
                           MaterialPageRoute(
                             builder: (_) => StatementPage(
                               group: g,
-                              member: member.id,
-                              counterparty: t.from == member.id ? t.to : t.from,
+                              member: actor!,
+                              counterparty: t.from == actor ? t.to : t.from,
                             ),
                           ),
                         ),
-                        trailing: t.from == member.id && member.id == actor
+                        trailing: t.from == actor
                             ? TextButton(
                                 onPressed: () => payment(
                                   EntryKind.payment,
@@ -549,8 +574,11 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              StatementPage(group: g, member: member.id),
+                          builder: (_) => StatementPage(
+                            group: g,
+                            member: actor!,
+                            counterparty: own ? null : member.id,
+                          ),
                         ),
                       ),
                       child: const Text('Vì sao có số tiền này?'),

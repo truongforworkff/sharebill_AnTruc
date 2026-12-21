@@ -1,12 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
-function compactMoney(n){
- if(n===0)return '0Đ';
- if(n%1000!==0)return fmt(n);
- const unit=Math.abs(n)>=1000000?1000000:1000;
- return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(n/unit)+(unit===1000000?'tr':'k');
-}
+const balanceMoney = n => new Intl.NumberFormat('vi-VN').format(n).replace('-', '−') + 'vnd';
 let names = ['Bạn','Bình','An','Chi','Dũng','Hà','Linh','Huy'];
 let groupName = 'Hội mình đi đâu?';
 const colors = ['#dde8cd','#eddfcd','#dbe8ed','#eaddea','#e7e6ce','#eedccc','#dfe3ee','#e5dfd5'];
@@ -32,7 +27,15 @@ function fundCard(){const f=fund();return `<section class="fund-card"><div class
 function billRow(b){return `<button class="transaction" data-action="bill" data-id="${b.id}"><span class="icon-tile">${icon(b.icon)}</span><span><strong>${esc(b.title)}</strong><small>${b.ids.length} người · ${b.source==='fund'?'Chi từ quỹ':names[b.payer]+' trả trước'}</small></span><span class="right"><strong>${fmt(b.amount)}</strong><span class="badge ${b.source==='personal'?'amber':''}">${b.source==='personal'?'Chia riêng':b.source==='advance'?(b.refunded?'Đã hoàn ứng':'Quỹ cần hoàn'):'Quỹ chung'}</span></span></button>`;}
 function pendingRows(){return payments.filter(p=>p.status==='pending').map((p,i)=>`<div class="pending-card"><h3>Chờ ${esc(names[p.to])} xác nhận ${fmt(p.amount)}</h3><p>Khoản chuyển của ${esc(names[p.from])} chưa được trừ công nợ.</p><button class="secondary" data-action="verify-payment" data-id="${payments.indexOf(p)}">Thử bước người nhận xác nhận</button></div>`).join('');}
 function memberBalances(readonly=false,viewer=0){
- return `<section class="member-balances" aria-label="Tiền cộng dồn từng người">${names.map((name,i)=>{const t=Money.personalDebts(bills,payments,names.length,i);return `<details class="member-balance"><summary aria-label="${esc(name)}${t.owe?', cần trả '+fmt(t.owe):''}${t.receive?', cần thu '+fmt(t.receive):''}${!t.owe&&!t.receive?', 0 đồng':''}"><span class="member-balance-name">${avatar(i)}<strong>${esc(name)}</strong></span><span class="member-amounts">${t.owe?`<span class="payable" title="${fmt(t.owe)}"><b>${i===viewer?'Cần trả ':'−'}${compactMoney(t.owe)}</b></span>`:''}${t.receive?`<span class="receivable" title="${fmt(t.receive)}"><b>${i===viewer?'Cần thu ':'+'}${compactMoney(t.receive)}</b></span>`:''}${!t.owe&&!t.receive?'<b class="zero-balance">0Đ</b>':''}</span><span class="balance-chevron" aria-hidden="true">›</span></summary><div class="member-balance-detail">${t.owed.map(x=>`<div class="row"><span>Trả cho ${esc(names[x.to])}</span><strong class="payable">${fmt(x.amount)}</strong></div>`).join('')}${t.receivable.map(x=>`<div class="row"><span>Thu từ ${esc(names[x.from])}</span><strong class="receivable">${fmt(x.amount)}</strong></div>`).join('')}${!t.owe&&!t.receive?'<p class="sub">Không còn khoản phải trả hay cần thu.</p>':''}${!readonly&&i===viewer?'<button class="text-btn" data-action="debts">Thanh toán của bạn →</button>':''}</div></details>`;}).join('')}</section>`;
+ const totals=Money.personalDebts(bills,payments,names.length,viewer);
+ return `<section class="member-balances" aria-label="Tiền cộng dồn từng người">${names.map((name,i)=>{
+  const own=i===viewer;
+  const owed=totals.owed.filter(t=>own||t.to===i),receivable=totals.receivable.filter(t=>own||t.from===i);
+  const owe=owed.reduce((sum,t)=>sum+t.amount,0),receive=receivable.reduce((sum,t)=>sum+t.amount,0);
+  const description=own?'Bạn':name;
+  const summary=description+(owe?', bạn cần trả '+fmt(owe)+(own?'':' cho '+name):'')+(receive?', '+(own?'bạn cần thu':name+' cần trả bạn')+' '+fmt(receive):'')+(!owe&&!receive?', 0 đồng':'');
+  return `<details class="member-balance"><summary aria-label="${esc(summary)}"><span class="member-balance-name">${avatar(i)}<strong>${esc(name)}</strong></span><span class="member-amounts">${owe?`<span class="payable">${own?'<small class="balance-label">Cần trả</small>':''}<b>${balanceMoney(-owe)}</b></span>`:''}${receive?`<span class="receivable">${own?'<small class="balance-label">Cần thu</small>':''}<b>${balanceMoney(receive)}</b></span>`:''}${!owe&&!receive?'<b class="zero-balance">0Đ</b>':''}</span><span class="balance-chevron" aria-hidden="true">›</span></summary><div class="member-balance-detail">${owed.map(x=>`<div class="row"><span>Trả cho ${esc(names[x.to])}</span><strong class="payable">${balanceMoney(-x.amount)}</strong></div>`).join('')}${receivable.map(x=>`<div class="row"><span>Thu từ ${esc(names[x.from])}</span><strong class="receivable">${balanceMoney(x.amount)}</strong></div>`).join('')}${!owe&&!receive?`<p class="sub">${own?'Không còn khoản phải trả hay cần thu.':'Không còn công nợ với bạn.'}</p>`:''}${!readonly&&own?'<button class="text-btn" data-action="debts">Thanh toán của bạn →</button>':''}</div></details>`;
+ }).join('')}</section>`;
 }
 function home(){return `${memberBalances()}${fundEnabled?fundCard():''}${pendingRows()}${periodBanner()}<div class="heading"><h3>Khoản chi gần đây</h3><button class="text-btn" data-action="activity">Xem tất cả →</button></div>${bills.slice(0,3).map(billRow).join('')}<div class="home-end"><div class="people-strip">${all.slice(0,4).map(avatar).join('')}<small>${names.length>4?'+'+(names.length-4)+' người bạn':names.length+' thành viên'}</small></div><button class="text-btn" data-action="members">Cả nhóm →</button></div>`;}
 

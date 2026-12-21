@@ -58,7 +58,7 @@ Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, 
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 43 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã kiểm tra 44 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 320×740 / 390×844; Dart analyzer không có lỗi/cảnh báo. Bản web release đã build thành công trước đó; thay đổi hiển thị công nợ mới nhất đã cập nhật HTML và mã Flutter, chưa build lại bản release. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
 
 ### Chat nhóm (17/12/2026)
 
@@ -70,7 +70,7 @@ HTML giữ tin và bản nháp riêng từng nhóm trong phiên; tải lại s�
 
 - Mở app vào danh sách nhóm, kể cả khi đã xem một nhóm ở lần dùng trước.
 - Nút Tạo nhóm ở giữa thanh dưới; bên trái là Nhóm, bên phải là Với từng người.
-- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Ngay dưới Thêm bill là danh sách gọn theo phong cách Apple: tên và tiền cộng dồn dạng −200k (đỏ) / +200k (xanh lá); riêng bạn ghi rõ Cần thu/Cần trả, chạm để xem chi tiết; không còn tab Công nợ riêng.
+- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Ngay dưới Thêm bill là danh sách gọn theo phong cách Apple: tên và công nợ với bạn dạng −200.000vnd (đỏ: bạn trả người đó) / 200.000vnd (xanh lá: người đó trả bạn, không dấu +); riêng hàng của bạn giữ hai tổng Cần thu/Cần trả với nhãn nhỏ màu trắng trên nền xanh lá/đỏ, chạm để xem chi tiết; không còn tab Công nợ riêng.
 - Nhóm vừa tạo có sổ rỗng; lựa chọn Dùng quỹ chung mặc định tắt (bật thì hiện quỹ dù còn 0đ); hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
 - Thay đổi đã cập nhật mã Flutter và bản HTML; APK 0.3.0 đã phát hành trước đó chưa chứa điều hướng mới.
 
@@ -102,7 +102,7 @@ Sửa quỹ thiếu: chọn một thành viên trả trước vẫn lưu đượ
 
 ### Tiền từng người và quỹ tùy chọn (21/12/2026)
 
-Mở nhóm là thấy tổng cộng dồn còn phải trả/cần thu của mọi thành viên. Hai chiều giữ riêng sau đối trừ từng cặp, chỉ trừ thanh toán đã xác nhận; chạm tên xem người nhận/người cần trả. Nhóm Ăn trưa văn phòng minh họa không dùng quỹ. Tạo nhóm có lựa chọn Dùng quỹ chung; Flutter lưu lựa chọn, nhóm cũ thiếu trường cấu hình giữ quy tắc quỹ cũ. Thay đổi này chưa có trong APK/iOS đã phát hành.
+Mở nhóm là thấy công nợ cộng dồn giữa bạn và từng thành viên, không lẫn nợ của họ với người khác. Hàng của bạn giữ riêng tổng cần trả/cần thu sau đối trừ từng cặp, chỉ trừ thanh toán đã xác nhận; chạm tên xem chi tiết của đúng cặp người. Số tiền ghi đầy đủ bằng vnd; 0Đ là không còn công nợ. Nhóm Ăn trưa văn phòng minh họa không dùng quỹ. Tạo nhóm có lựa chọn Dùng quỹ chung; Flutter lưu lựa chọn, nhóm cũ thiếu trường cấu hình giữ quy tắc quỹ cũ. Thay đổi này chưa có trong APK/iOS đã phát hành.
 
 ### Chia bill theo số tiền từng người (21/12/2026)
 

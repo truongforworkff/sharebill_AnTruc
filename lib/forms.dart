@@ -17,19 +17,7 @@ String money(int amount) {
   return '${amount < 0 ? '−' : ''}$digits đ';
 }
 
-String compactMoney(int amount) {
-  if (amount == 0) return '0Đ';
-  if (amount % 1000 != 0) return money(amount);
-  final value = amount.abs();
-  final millions = value >= 1000000;
-  final digits = millions
-      ? (value / 1000000)
-            .toStringAsFixed(3)
-            .replaceFirst(RegExp(r'\.?0+$'), '')
-            .replaceAll('.', ',')
-      : (value ~/ 1000).toString();
-  return '${amount < 0 ? '−' : ''}$digits${millions ? 'tr' : 'k'}';
-}
+String balanceMoney(int amount) => money(amount).replaceFirst(' đ', 'vnd');
 
 Future<String> readEvidence(XFile file) async {
   require(await file.length() <= 2 * 1024 * 1024, 'Chọn ảnh dưới 2 MB.');

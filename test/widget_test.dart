@@ -5,21 +5,23 @@ import 'package:sharebill_antruc/main.dart';
 import 'package:sharebill_antruc/repository.dart';
 import 'package:sharebill_antruc/demo.dart';
 import 'package:sharebill_antruc/forms.dart';
+import 'package:sharebill_antruc/ledger.dart';
+import 'package:sharebill_antruc/statement_page.dart';
 
 void main() {
-  test('Compact balances preserve exact dong amounts', () {
+  test('Balances show full VND without rounding', () {
     for (final (amount, text) in [
-      (0, '0Đ'),
-      (200000, '200k'),
-      (2100000, '2,1tr'),
-      (1360000, '1,36tr'),
-      (1001000, '1,001tr'),
-      (200001, '200.001 đ'),
-      (1000001, '1.000.001 đ'),
-      (500, '500 đ'),
-      (-200000, '−200k'),
+      (0, '0vnd'),
+      (200000, '200.000vnd'),
+      (2100000, '2.100.000vnd'),
+      (1360000, '1.360.000vnd'),
+      (1001000, '1.001.000vnd'),
+      (200001, '200.001vnd'),
+      (1000001, '1.000.001vnd'),
+      (500, '500vnd'),
+      (-200000, '−200.000vnd'),
     ]) {
-      expect(compactMoney(amount), text);
+      expect(balanceMoney(amount), text);
     }
   });
   testWidgets('Group shows each member balance and fund only when enabled', (
@@ -67,16 +69,22 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Công nợ'), findsNothing);
-    expect(find.text('Cần thu 2,1tr'), findsOneWidget);
-    expect(find.text('−200k'), findsOneWidget);
+    expect(find.text('Cần thu'), findsOneWidget);
+    expect(find.text('2.100.000vnd'), findsOneWidget);
+    expect(find.text('200.000vnd'), findsOneWidget);
     expect(
-      tester.widget<Text>(find.text('Cần thu 2,1tr')).style!.color,
+      tester.widget<Text>(find.text('2.100.000vnd')).style!.color,
       const Color(0xff168044),
     );
     expect(
-      tester.widget<Text>(find.text('−200k')).style!.color,
-      const Color(0xffc62828),
+      tester.widget<Text>(find.text('200.000vnd')).style!.color,
+      const Color(0xff168044),
     );
+    expect(
+      tester.widget<Text>(find.text('Cần thu')).style!.color,
+      Colors.white,
+    );
+    expect(tester.widget<Text>(find.text('Cần thu')).style!.fontSize, 10);
     final ownRow = find.byType(ExpansionTile).first;
     await tester.ensureVisible(ownRow);
     await tester.tap(find.descendant(of: ownRow, matching: find.text('Bạn')));
@@ -101,8 +109,8 @@ void main() {
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
     expect(find.text('Quỹ'), findsNothing);
     expect(find.text('Quỹ chung khả dụng'), findsNothing);
-    expect(find.text('−150k'), findsWidgets);
-    expect(find.text('Cần thu 750k'), findsOneWidget);
+    expect(find.text('150.000vnd'), findsWidgets);
+    expect(find.text('750.000vnd'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);
@@ -116,6 +124,105 @@ void main() {
     await tester.tap(members);
     await tester.pumpAndSettle();
     expect(find.text('Thành viên & lời mời'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('Member amounts and details stay relative to the viewer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = (await tester.runAsync(
+      () => databaseFactoryMemory.openDatabase('bilateral'),
+    ))!;
+    final repo = BillRepository(db);
+    final g = BillGroup(
+      id: 'bilateral',
+      name: 'Nhóm đối chiếu',
+      treasurer: 'me',
+      fundEnabled: false,
+      members: [
+        Member('me', 'Bạn', accountId: 'local-me'),
+        Member('huy', 'Huy'),
+        Member('binh', 'Bình'),
+      ],
+    );
+    for (final (id, payer, debtor, amount) in [
+      ('lunch', 'huy', 'me', 200000),
+      ('coffee', 'me', 'binh', 100000),
+      ('other', 'huy', 'binh', 500000),
+    ]) {
+      g.addExpense(
+        id: id,
+        actor: 'me',
+        title: id,
+        amount: amount,
+        payer: payer,
+        participants: [debtor],
+      );
+    }
+    await tester.runAsync(() => repo.create(g));
+    await tester.pumpWidget(ShareBillApp(repository: repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhóm đối chiếu'));
+    await tester.pumpAndSettle();
+    final ownRow = find.byKey(const ValueKey('bilateral-me-balance'));
+    final huyRow = find.byKey(const ValueKey('bilateral-huy-balance'));
+    final binhRow = find.byKey(const ValueKey('bilateral-binh-balance'));
+    expect(
+      find.descendant(of: ownRow, matching: find.text('Cần thu')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: ownRow, matching: find.text('Cần trả')),
+      findsOneWidget,
+    );
+    final owed = find.descendant(
+      of: huyRow,
+      matching: find.text('−200.000vnd'),
+    );
+    expect(owed, findsOneWidget);
+    expect(tester.widget<Text>(owed).style!.color, const Color(0xffc62828));
+    expect(
+      find.descendant(of: binhRow, matching: find.text('100.000vnd')),
+      findsOneWidget,
+    );
+    expect(find.text('700.000vnd'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.descendant(of: huyRow, matching: find.text('Huy')));
+    await tester.pumpAndSettle();
+    expect(find.text('Trả cho Huy'), findsOneWidget);
+    expect(find.text('Thu từ Bình'), findsNothing);
+    expect(find.text('Ghi trả nợ'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vì sao có số tiền này?'));
+    await tester.pumpAndSettle();
+    final statement = tester.widget<StatementPage>(find.byType(StatementPage));
+    expect(statement.member, 'me');
+    expect(statement.counterparty, 'huy');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Đổi vai thử nghiệm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thử vai Huy'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: ownRow, matching: find.text('200.000vnd')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: binhRow, matching: find.text('500.000vnd')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: huyRow, matching: find.text('700.000vnd')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
