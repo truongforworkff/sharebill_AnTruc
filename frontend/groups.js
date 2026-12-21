@@ -1,16 +1,15 @@
 // shortcut: nhóm và tư cách thành viên là dữ liệu mẫu trong phiên; cần backend kiểm tra membership khi dùng thật.
 let activeGroupId='friends';
 function captureGroup(){return {fundEnabled,names,bills,payments,deposits,refunded,pendingContributions,fundEvents,policy,proposal,period,closedPeriods,feedback,notifications,notificationEnabled,invitation,policyHistory,feedbackSequence};}
-function sampleGroup(memberNames,amount=0,payer=0,title='',cash=0,useFund=false){return {fundEnabled:useFund,names:memberNames,bills:amount?[{id:1,title,amount,payer,ids:[0,1,2],source:'personal',date:'Hôm nay',icon:'food'}]:[],payments:[],deposits:cash,refunded:0,pendingContributions:[],fundEvents:[],policy:{version:1,frequency:'weekly',netting:true},proposal:null,period:{number:1,start:'2026-11-02',frequency:'weekly',opening:memberNames.map(()=>0),openingFund:{cash,owed:0,available:cash}},closedPeriods:[],feedback:[],notifications:[],notificationEnabled:true,invitation:{status:'active',attendance:false},policyHistory:[],feedbackSequence:0};}
+function sampleGroup(memberNames,amount=0,payer=0,title='',cash=0,useFund=false,ids=memberNames.map((_,i)=>i)){return {fundEnabled:useFund,names:memberNames,bills:amount?[{id:1,title,amount,payer,ids,source:'personal',date:'Hôm nay',icon:'food'}]:[],payments:[],deposits:cash,refunded:0,pendingContributions:[],fundEvents:[],policy:{version:1,frequency:'weekly',netting:true},proposal:null,period:{number:1,start:'2026-11-02',frequency:'weekly',opening:memberNames.map(()=>0),openingFund:{cash,owed:0,available:cash}},closedPeriods:[],feedback:[],notifications:[],notificationEnabled:true,invitation:{status:'active',attendance:false},policyHistory:[],feedbackSequence:0};}
 const groups=[
  {id:'friends',creatorId:'friends:member:0',name:groupName,kind:'Nhóm bạn',memberIds:['me','binh','an','chi','dung','ha','linh','huy'],state:captureGroup()},
- {id:'office',creatorId:'office:member:0',name:'Ăn trưa văn phòng',kind:'Đồng nghiệp',memberIds:['me','nam','mai','huy','lan','phuc'],state:sampleGroup(['Bạn','Nam','Mai','Huy','Lan','Phúc'],360000,1,'Cơm trưa thứ Sáu',0,false)},
- {id:'travel',creatorId:'travel:member:0',name:'Hội mê Đà Lạt',kind:'Du lịch',memberIds:['me','binh','an','chi','dung','ha','linh','huy','vy','tuan'],state:sampleGroup(['Bạn','Bình','An','Chi','Dũng','Hà','Linh','Huy','Vy','Tuấn'],900000,0,'Bữa tối Đà Lạt',6000000,true)}
+ {id:'office',creatorId:'office:member:0',name:'Ăn trưa văn phòng',kind:'Đồng nghiệp',memberIds:['me','nam','mai','huy','lan','phuc'],state:sampleGroup(['Bạn','Nam','Mai','Huy','Lan','Phúc'],600000,0,'Cơm trưa thứ Sáu',0,false)},
+ {id:'travel',creatorId:'travel:member:0',name:'Hội mê Đà Lạt',kind:'Du lịch',memberIds:['me','binh','an','chi','dung','ha','linh','huy','vy','tuan'],state:sampleGroup(['Bạn','Bình','An','Chi','Dũng','Hà','Linh','Huy','Vy','Tuấn'],900000,0,'Bữa tối Đà Lạt',6000000,true,[0,1,2,3,4,5,6,7,8])}
 ];
 // Một Huy có cùng ID trong ba nhóm; số thứ tự và tên hiển thị không phải định danh tài khoản.
-groups[0].state.bills.push({id:5,title:'Bạn ứng phần ăn cho Huy',amount:50000,ids:[7],payer:0,source:'personal',date:'Hôm nay',icon:'food'});
-groups[1].state.bills.push({id:2,title:'Huy ứng tiền ăn cho bạn',amount:120000,ids:[0],payer:3,source:'personal',date:'Hôm nay',icon:'food'});
-groups[2].state.bills.push({id:2,title:'Bạn ứng vé cho Huy',amount:80000,ids:[7],payer:0,source:'personal',date:'Hôm nay',icon:'trip'});
+groups[1].state.bills.push({id:2,title:'Nước chiều thứ Sáu',amount:300000,ids:[0,1,2,3,4,5],payer:0,source:'personal',date:'Hôm nay',icon:'coffee'});
+groups[2].state.bills.push({id:2,title:'Ăn sáng Đà Lạt',amount:630000,ids:[0,2,3,4,5,6,7,8,9],payer:0,source:'personal',date:'Hôm nay',icon:'food'});
 function defaultPayer(){const g=groups.find(g=>g.id===activeGroupId);return Math.max(0,g.access?.members.findIndex(m=>m.id===g.creatorId)??0);}
 function allContacts(){groups.find(g=>g.id===activeGroupId).state=captureGroup();return Money.contactDebts(groups,'me');}
 function contactTotals(owe,receive){return `<div class="summary"><div class="stat"><span class="label">Bạn nợ</span><strong class="orange">${fmt(owe)}</strong></div><div class="stat"><span class="label">Nợ bạn</span><strong>${fmt(receive)}</strong></div></div>`;}

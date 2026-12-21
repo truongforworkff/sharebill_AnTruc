@@ -7,13 +7,13 @@ vm.runInContext(fs.readFileSync(require.resolve('../groups.js'),'utf8'),context)
 vm.runInContext(`
 assert.equal(groups.length,3);
 switchGroup('office');assert.equal(names.length,6);assert.equal(all.length,6);assert.equal(deposits,0);assert.equal(fundEnabled,false);
-const officeDebt=Money.personalDebts(bills,payments,names.length,0);assert.equal(officeDebt.owe,240000);
-payments.push({from:0,to:1,amount:20000,status:'confirmed'});deposits+=100000;
+const officeDebt=Money.personalDebts(bills,payments,names.length,0);assert.equal(officeDebt.owe,0);assert.equal(officeDebt.receive,750000);
+payments.push({from:1,to:0,amount:20000,status:'confirmed'});deposits+=100000;
 feedback.push({id:1,status:'open'});invitation.status='revoked';notificationEnabled=false;period.number=2;
 switchGroup('travel');assert.equal(fundEnabled,true);assert.equal(names.length,10);assert.equal(feedback.length,0);assert.equal(invitation.status,'active');assert.equal(notificationEnabled,true);assert.equal(period.number,1);
-assert.equal(Money.personalDebts(bills,payments,names.length,0).receive,680000);
+assert.equal(Money.personalDebts(bills,payments,names.length,0).receive,1360000);
 switchGroup('office');assert.equal(deposits,100000);assert.equal(fundEnabled,false);assert.equal(payments.length,1);assert.equal(feedback.length,1);assert.equal(invitation.status,'revoked');assert.equal(notificationEnabled,false);assert.equal(period.number,2);
-assert.equal(Money.personalDebts(bills,payments,names.length,0).owe,220000);
+assert.equal(Money.personalDebts(bills,payments,names.length,0).receive,730000);
 switchGroup('friends');assert.equal(deposits,4000000);assert.equal(payments.length,0);assert.equal(names.length,8);
 switchGroup('unknown');assert.equal(activeGroupId,'friends');
 `,context);

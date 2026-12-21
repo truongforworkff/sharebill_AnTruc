@@ -36,33 +36,18 @@ BillGroup demoGroup() {
   g.addExpense(
     id: newId(),
     actor: 'm0',
-    title: 'Bữa tối đủ cả hội',
-    amount: 800000,
-    payer: fundId,
-    participants: members.map((m) => m.id).toList(),
+    title: 'Lẩu tối thứ Bảy',
+    amount: 1400000,
+    payer: 'm0',
+    participants: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'],
   );
   g.addExpense(
     id: newId(),
-    actor: 'm1',
-    title: 'Bún bò sáng thứ bảy',
-    amount: 1000000,
-    payer: 'm1',
-    participants: ['m0', 'm1', 'm2', 'm3', 'm4'],
-  );
-  g.addExpense(
-    id: newId(),
-    actor: 'm2',
-    title: 'Cà phê cả nhóm • An ứng',
-    amount: 400000,
-    payer: 'm2',
-    participants: members.map((m) => m.id).toList(),
-  );
-  g.request(
-    id: newId(),
-    kind: EntryKind.payment,
     actor: 'm0',
-    receiver: 'm1',
-    amount: 100000,
+    title: 'Bữa sáng Chủ nhật',
+    amount: 1050000,
+    payer: 'm0',
+    participants: ['m0', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'],
   );
   return g;
 }
@@ -114,29 +99,51 @@ List<BillGroup> demoGroups() {
     'Vy',
     'Tuấn',
   ]);
-  first.addExpense(
+  office.addExpense(
     id: newId(),
-    actor: 'm0',
-    title: 'Bạn ứng phần Huy',
-    amount: 50000,
-    payer: 'm0',
-    participants: ['m7'],
+    actor: office.creator,
+    title: 'Cơm trưa thứ Sáu',
+    amount: 600000,
+    payer: office.creator,
+    participants: office.members.map((m) => m.id).toList(),
   );
   office.addExpense(
     id: newId(),
-    actor: office.members[3].id,
-    title: 'Huy ứng bữa trưa',
-    amount: 120000,
-    payer: office.members[3].id,
-    participants: [office.members[0].id],
+    actor: office.creator,
+    title: 'Nước chiều thứ Sáu',
+    amount: 300000,
+    payer: office.creator,
+    participants: office.members.map((m) => m.id).toList(),
+  );
+  for (final member in travel.members) {
+    final id = newId();
+    travel.request(
+      id: id,
+      kind: EntryKind.deposit,
+      actor: member.id,
+      receiver: fundId,
+      amount: 600000,
+    );
+    travel.review(id, travel.treasurer, accept: true);
+  }
+  travel.addExpense(
+    id: newId(),
+    actor: travel.creator,
+    title: 'Bữa tối Đà Lạt',
+    amount: 900000,
+    payer: travel.creator,
+    participants: travel.members.take(9).map((m) => m.id).toList(),
   );
   travel.addExpense(
     id: newId(),
-    actor: travel.members[0].id,
-    title: 'Bạn ứng vé cho Huy',
-    amount: 80000,
-    payer: travel.members[0].id,
-    participants: [travel.members[7].id],
+    actor: travel.creator,
+    title: 'Ăn sáng Đà Lạt',
+    amount: 630000,
+    payer: travel.creator,
+    participants: travel.members
+        .where((m) => m.id != travel.members[1].id)
+        .map((m) => m.id)
+        .toList(),
   );
   return [first, office, travel];
 }

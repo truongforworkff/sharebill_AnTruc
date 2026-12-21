@@ -9,10 +9,8 @@ const icon = n => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[
 const avatar = i => `<span class="avatar" style="background:${colors[i%colors.length]}">${esc(names[i].slice(0,1))}</span>`;
 let all = names.map((_,i)=>i);
 let bills = [
- {id:4,title:'Bữa sáng Chủ nhật',amount:300000,ids:[0,2],payer:0,source:'personal',date:'Hôm nay · 08:00',icon:'food'},
- {id:1,title:'Lẩu tối thứ Bảy',amount:1000000,ids:[0,1,2,3,4],payer:1,source:'personal',date:'Hôm nay · 19:30',icon:'food'},
- {id:2,title:'Cà phê cả hội',amount:400000,ids:all,payer:2,source:'advance',date:'Hôm qua · 10:15',icon:'coffee'},
- {id:3,title:'Picnic cuối tuần',amount:800000,ids:all,payer:0,source:'fund',date:'Thứ Sáu · 08:00',icon:'trip'}
+ {id:1,title:'Lẩu tối thứ Bảy',amount:1400000,ids:[0,1,2,3,4,5,6],payer:0,source:'personal',date:'Hôm qua · 19:30',icon:'food'},
+ {id:2,title:'Bữa sáng Chủ nhật',amount:1050000,ids:[0,2,3,4,5,6,7],payer:0,source:'personal',date:'Hôm nay · 08:00',icon:'food'}
 ];
 let fundEnabled=true;
 let payments=[], deposits=4000000, refunded=0, page='groups', pendingContributions=[], fundEvents=[];

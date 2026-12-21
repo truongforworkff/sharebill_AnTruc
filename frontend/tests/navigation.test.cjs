@@ -23,6 +23,13 @@ for (const file of ['flows.js', 'app.js', 'groups.js']) {
 }
 vm.runInContext(`
   assert.equal(page,'groups');
+  for(const g of groups){
+    const st=g.state, rows=Money.directTransfers(st.bills,st.payments,st.names.length);
+    assert.equal(rows.length,st.names.length-1);
+    assert.ok(rows.every(t=>t.to===0&&t.from!==0&&t.amount>0));
+    assert.equal(Money.personalDebts(st.bills,st.payments,st.names.length,0).owe,0);
+  }
+  assert.deepEqual(groups.map(g=>Money.personalDebts(g.state.bills,g.state.payments,g.state.names.length,0).receive),[2100000,750000,1360000]);
   assert.match($('#main').innerHTML,/Nhóm của bạn/);
   assert.doesNotMatch($('#main').innerHTML,/fund-card|group-tabs/);
   assert.equal($('.group-picker').hidden,true);

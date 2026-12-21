@@ -18,7 +18,20 @@ void main() {
     ))!;
     final repo = BillRepository(db);
     await tester.runAsync(() async {
-      for (final g in demoGroups()) {
+      final samples = demoGroups();
+      expect(samples.map((g) => g.balances.personal[g.creator]), [
+        2100000,
+        750000,
+        1360000,
+      ]);
+      for (final g in samples) {
+        expect(g.directTransfers.length, g.members.length - 1);
+        expect(
+          g.directTransfers.every(
+            (t) => t.to == g.creator && t.from != g.creator && t.amount > 0,
+          ),
+          isTrue,
+        );
         await repo.create(g);
       }
     });
@@ -42,7 +55,8 @@ void main() {
     await tester.ensureVisible(ownRow);
     await tester.tap(find.descendant(of: ownRow, matching: find.text('Bạn')));
     await tester.pumpAndSettle();
-    expect(find.text('Trả cho Bình'), findsOneWidget);
+    expect(find.text('Trả cho Bình'), findsNothing);
+    expect(find.text('Thu từ Bình'), findsOneWidget);
     expect(find.text('Thu từ Huy'), findsOneWidget);
     await tester.ensureVisible(find.text('Vì sao có số tiền này?').first);
     await tester.tap(find.text('Vì sao có số tiền này?').first);
