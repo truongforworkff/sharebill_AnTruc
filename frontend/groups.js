@@ -42,11 +42,11 @@ function createGroup(groupLabel,people,useFund=false){
  return g;
 }
 function createGroupForm(){
- show(`<h2 class="sheet-title">Tạo nhóm</h2><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Dòng đầu tiên là bạn.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong></span></label><p class="error" id="group-error" role="alert"></p><button class="primary" type="submit">Tạo nhóm</button><button class="secondary spaced" type="button" data-action="close">Để sau</button></form>`);
+ show(`<h2 class="sheet-title">Tạo nhóm</h2><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Dòng đầu tiên là bạn.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong></span></label><p class="error" id="group-error" role="alert"></p></form>`,'<button class="secondary" type="button" data-action="close">Để sau</button><button class="primary" type="submit" form="create-group-form">Tạo nhóm</button>');
  $('#create-group-form').onsubmit=e=>{
   e.preventDefault();
   try{createGroup(e.target.elements.namedItem('groupName').value,e.target.elements.namedItem('people').value,e.target.elements.namedItem('useFund').checked===true);toast('Đã tạo nhóm.');}
-  catch(error){$('#group-error').textContent=error.message;}
+  catch(error){$('#group-error').textContent=error.message;$('#group-error').scrollIntoView?.({block:'nearest'});}
  };
 }
 function switchGroup(id){

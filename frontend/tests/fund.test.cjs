@@ -92,6 +92,8 @@ vm.runInContext(`
   form.addEventListener=()=>{};
   assert.equal(defaultPayer(),1);
   addBill();
+  assert.match($('#sheet-actions').innerHTML,/form="bill-form"/);
+  assert.equal($('#sheet-actions').hidden,false);
   assert.ok($('#sheet-content').innerHTML.includes('<option value="1" selected>Bình</option>'));
   form.payer.value='2';submit();
   assert.equal(draft.payer,2);
@@ -114,6 +116,9 @@ vm.runInContext(`
   assert.equal(receipt.value,'');
   assert.equal($('#receipt-preview').hidden,true);
   assert.equal($('#remove-receipt').hidden,true);
+  show('<h2>Thông tin</h2>');
+  assert.equal($('#sheet-actions').hidden,true);
+  assert.equal($('#sheet-actions').innerHTML,'');
 
 
 

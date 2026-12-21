@@ -220,12 +220,50 @@ nav#nav button{color:#6c6c70}
 body:has(dialog[open]){overflow:hidden}
 dialog{scrollbar-width:none}dialog::-webkit-scrollbar{display:none}
 
+/* Shared mobile sheets: only the body scrolls; actions stay in the visible viewport. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+dialog{--sheet-gap:max(8px,env(safe-area-inset-top));position:fixed;inset:calc(var(--visual-top,0px) + var(--sheet-gap)) 0 auto;margin:0 auto;padding:0;width:min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)),460px);max-height:calc(var(--visual-height,100dvh) - var(--sheet-gap) - 8px);overflow:hidden;border-radius:22px}
+dialog[open]{display:flex;flex-direction:column}
+dialog[data-form=true]{height:calc(var(--visual-height,100dvh) - var(--sheet-gap) - 8px)}
+.sheet-top{position:relative;height:44px;min-height:44px;flex:none;background:var(--paper)}
+.sheet-top .close{right:8px;top:0;color:#6c6c70}.sheet-top .handle{background:#c7c7cc}
+#sheet-content{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 20px max(16px,env(safe-area-inset-bottom));scroll-padding-block:12px;scrollbar-width:thin}
+#sheet-content h2{margin-top:0;overflow-wrap:anywhere}
+#sheet-content .sheet-sub{margin:4px 0 12px;overflow-wrap:anywhere}
+#sheet-actions{display:flex;gap:10px;flex:none;padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid #e5e5ea;background:var(--paper)}
+#sheet-actions[hidden]{display:none}
+#sheet-actions>button{flex:1;min-width:0;min-height:48px;width:auto;margin:0;padding:10px 12px;white-space:normal;font-size:16px}
+#sheet-content input:not([type=checkbox]):not([type=radio]):not([type=file]),#sheet-content select,#sheet-content textarea{font-size:16px;max-width:100%;min-width:0;scroll-margin-block:12px}
+#sheet-content textarea{width:100%;box-sizing:border-box;resize:vertical}
+#sheet-content .action-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sheet-content .row{flex-wrap:wrap;overflow-wrap:anywhere}
+#sheet-content .row>*,#sheet-content .transaction>span{min-width:0;overflow-wrap:anywhere}
+#bill-form .bill-amount{margin:0 0 12px}
+#sheet-content #bill-form input.amount{font-size:clamp(28px,9vw,40px);min-height:48px;height:56px;padding:0}
+#bill-form input[name=title]{min-height:48px;padding:12px 14px}
+.bill-split-mode{margin:16px 0 8px}
+.bill-split-mode label{min-width:0}.bill-split-mode span{min-height:44px;display:flex;align-items:center;justify-content:center;padding:6px}
+#bill-form .member-choice{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#bill-form .member-choice>span{min-width:0}
+#bill-form .member-choice:has(input:checked)::before{flex-shrink:0}
+#bill-form .member-grid{gap:6px;margin-bottom:8px}
+#bill-form .bill-payment .field{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr);gap:10px;padding:2px 14px}
+#bill-form .bill-payment select{width:100%;font-size:16px;text-overflow:ellipsis}
+#bill-form .manual-share-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,45%) auto;gap:6px;padding:4px 12px}
+#bill-form .manual-share-row[hidden]{display:none}
+#bill-form .manual-share-row input{width:100%}
+#bill-form #split-hint{padding:4px 0 12px}
+#bill-form #fund-hint{margin:10px 0 0}
+#receipt-preview img{max-height:22dvh}
+@media(max-width:360px){#sheet-content{padding-left:14px;padding-right:14px}#sheet-actions{padding-left:14px;padding-right:14px}.sheet-title{font-size:21px}#bill-form .bill-payment .field{grid-template-columns:1fr}#bill-form .bill-payment .field>span{padding-top:8px;font-size:12px}#bill-form .bill-payment select{padding-top:0;text-align:left}}
+@media(max-height:500px){dialog{--sheet-gap:0px;border-radius:0;max-height:var(--visual-height,100dvh)}dialog[data-form=true]{height:var(--visual-height,100dvh)}.sheet-top{height:36px;min-height:36px}.sheet-top .close{height:36px}#sheet-actions{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#sheet-actions>button{min-height:44px}#bill-form .bill-amount{margin-bottom:6px}#sheet-content #bill-form input.amount{height:44px;min-height:44px}.bill-split-mode{margin-top:10px}}
+
 </style></head>
 <body>
 
 <div class="app"><header><div class="topline"><a class="brand" href="#" aria-label="Về danh sách nhóm">chung<span>●</span></a><button class="avatar me" data-action="profile" aria-label="Thông tin bản mẫu">B</button></div><button class="group-picker" data-action="groups"><span class="group-icon">✳</span><span><strong>Hội mình đi đâu?</strong><small>8 thành viên</small></span><span class="chevron">⌄</span></button></header>
 <main id="main"></main><nav aria-label="Điều hướng chính" id="nav"></nav></div>
-<dialog id="sheet"><div class="sheet-top"><span class="handle"></span><button class="close" aria-label="Đóng">×</button></div><div id="sheet-content"></div></dialog><div id="toast" role="status"></div><script>
+<dialog id="sheet"><div class="sheet-top"><span class="handle"></span><button class="close" aria-label="Đóng">×</button></div><div id="sheet-content"></div><div id="sheet-actions" hidden></div></dialog><div id="toast" role="status"></div><script>
 (function (root) {
   function split(amount, ids, custom = null) {
     if (!Number.isSafeInteger(amount) || amount <= 0 || !ids.length || new Set(ids).size !== ids.length) throw Error('Nhập số tiền nguyên dương và chọn ít nhất một người.');
@@ -372,7 +410,16 @@ let draft=null, receiptUrl=null, toastTimer;
 const balances = () => Money.balances(bills,payments,names.length);
 const fund = () => {const cash=deposits-bills.filter(b=>b.source==='fund').reduce((a,b)=>a+b.amount,0)-refunded; const owed=bills.filter(b=>b.source==='advance').reduce((a,b)=>a+b.amount,0)-refunded;return {cash,owed,available:cash-owed};};
 function toast(message){$('#toast').textContent=message;$('#toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').style.display='none',3200);}
-function show(html){$('#sheet-content').innerHTML=html;const heading=$('#sheet-content h2');if(heading){heading.id='sheet-heading';heading.tabIndex=-1;$('#sheet').setAttribute('aria-labelledby','sheet-heading');}if(!$('#sheet').open)$('#sheet').showModal();if(heading)heading.focus({preventScroll:true});$('#sheet').scrollTop=0;}
+function show(html,footer=''){
+ $('#sheet-content').innerHTML=html;
+ $('#sheet-actions').innerHTML=footer;$('#sheet-actions').hidden=!footer;
+ $('#sheet').setAttribute('data-form',String(Boolean(footer)));
+ const heading=$('#sheet-content h2');
+ if(heading){heading.id='sheet-heading';heading.tabIndex=-1;$('#sheet').setAttribute('aria-labelledby','sheet-heading');}
+ if(!$('#sheet').open)$('#sheet').showModal();
+ if(heading)heading.focus({preventScroll:true});
+ $('#sheet-content').scrollTop=0;
+}
 function close(){ $('#sheet').close();document.body.classList.remove('guest-mode'); }
 function go(next){page=next==='fund'&&!fundEnabled?'home':next;render();window.scrollTo({top:0,behavior:'smooth'});}
 function fundCard(){const f=fund();return `<section class="fund-card"><div class="fund-heading"><div class="card-label">Quỹ khả dụng</div><button class="text-btn" data-action="contribute">+ Nộp quỹ</button></div><div class="money">${fmt(f.available).replace(' ₫',' <span>₫</span>')}</div>${f.owed?`<p class="sub">Cần hoàn ứng ${fmt(f.owed)}</p>`:''}</section>`;}
@@ -428,7 +475,7 @@ function addBill(data=null){
  <div class="bill-payment"><label class="field" id="source-field"><span>Nguồn tiền</span><select name="source"><option value="personal">Cá nhân trả trước</option></select></label>
  <label class="field" id="payer-field"><span>Người trả</span><select name="payer">${names.map((n,i)=>`<option value="${i}"${i===payer?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
  <p id="fund-hint" class="note"></p><p id="bill-error" class="error" role="alert"></p>
- <button class="primary" type="submit">Tiếp tục</button></form>`);
+ </form>`,'<button class="primary" type="submit" form="bill-form">Tiếp tục</button>');
  $('#receipt').addEventListener('change',()=>{
   const file=$('#receipt').files[0];
   if(!file)return;
@@ -491,13 +538,13 @@ function reviewBill(e){
   if(file&&(!file.type.startsWith('image/')||file.size>10*1024*1024))throw Error('Chọn ảnh hóa đơn dưới 10 MB.');
   if(file&&!receiptUrl)receiptUrl=URL.createObjectURL(file);
   draft={id:Date.now(),title:f.elements.namedItem('title').value.trim(),amount,ids,shares,payer:+f.payer.value,source:f.source.value,period:period.number,date:'Kỳ '+period.number+' · Vừa xong',icon:'food',receipt:receiptUrl};
-  show(`<h2 class="sheet-title">Kiểm tra phần chia</h2><p class="sheet-sub">${esc(draft.title)} · ${ids.length} người · ${shares?'Nhập tiền từng người':'Chia đều'}</p><div class="hero-number"><small>Tổng hóa đơn</small><div class="money">${fmt(amount)}</div></div><div class="note">${draft.source==='fund'?'Chi từ quỹ chung. Không tạo công nợ cá nhân.':draft.source==='advance'?esc(names[draft.payer])+' ứng trước. Quỹ ghi nhận khoản cần hoàn; tiền quỹ chưa bị trừ.':esc(names[draft.payer])+' trả trước. Các phần dưới đây được cộng vào số dư nhóm.'}</div><div class="detail-list">${parts.map(s=>`<div class="row"><span>${esc(names[s.id])}</span><strong>${fmt(s.amount)}</strong></div>`).join('')}</div>${!shares&&amount%ids.length?'<p class="sub">Phần lẻ 1 ₫ được chia lần lượt theo thứ tự thành viên.</p>':''}${receiptUrl?`<img class="receipt-image" src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}<button class="primary spaced" data-action="save-bill">${icon('check')} Xác nhận thêm bill</button><button class="secondary spaced" data-action="edit-draft">Quay lại chỉnh sửa</button>`);
- }catch(err){$('#bill-error').textContent=err.message;}
+  show(`<h2 class="sheet-title">Kiểm tra phần chia</h2><p class="sheet-sub">${esc(draft.title)} · ${ids.length} người · ${shares?'Nhập tiền từng người':'Chia đều'}</p><div class="hero-number"><small>Tổng hóa đơn</small><div class="money">${fmt(amount)}</div></div><div class="note">${draft.source==='fund'?'Chi từ quỹ chung. Không tạo công nợ cá nhân.':draft.source==='advance'?esc(names[draft.payer])+' ứng trước. Quỹ ghi nhận khoản cần hoàn; tiền quỹ chưa bị trừ.':esc(names[draft.payer])+' trả trước. Các phần dưới đây được cộng vào số dư nhóm.'}</div><div class="detail-list">${parts.map(s=>`<div class="row"><span>${esc(names[s.id])}</span><strong>${fmt(s.amount)}</strong></div>`).join('')}</div>${!shares&&amount%ids.length?'<p class="sub">Phần lẻ 1 ₫ được chia lần lượt theo thứ tự thành viên.</p>':''}${receiptUrl?`<img class="receipt-image" src="${receiptUrl}" alt="Ảnh hóa đơn đã chọn">`:''}`,'<button class="secondary" data-action="edit-draft">Sửa lại</button><button class="primary" data-action="save-bill">Thêm bill</button>');
+ }catch(err){$('#bill-error').textContent=err.message;$('#bill-error').scrollIntoView?.({block:'nearest'});}
 }
 
 function billDetail(id){const b=bills.find(b=>b.id===id);show(`<h2 class="sheet-title">${esc(b.title)}</h2><p class="sheet-sub">${b.date} · ${b.ids.length} thành viên tham gia · ${b.shares?'Nhập tiền từng người':'Chia đều'}</p><div class="hero-number"><small>Tổng hóa đơn</small><div class="money">${fmt(b.amount)}</div></div><div class="note">${b.source==='fund'?'Đã chi từ quỹ chung':b.source==='advance'?names[b.payer]+' ứng trước cho quỹ':names[b.payer]+' trả trước'}</div><div class="detail-list">${Money.split(b.amount,b.ids,b.shares).map(s=>`<div class="row"><span>${esc(names[s.id])}</span><strong>${fmt(s.amount)}</strong></div>`).join('')}</div>${b.receipt?`<img class="receipt-image" src="${b.receipt}" alt="Hóa đơn của khoản chi">`:'<div class="receipt-placeholder">Bill minh họa · Chưa có ảnh đính kèm</div>'}${feedbackPanel(b.id)}`);}
-function contribute(){if(!fundEnabled)return;show(`<h2 class="sheet-title">Nộp quỹ</h2><form id="contribute-form"><label class="field">Số tiền nộp quỹ (₫)<input name="amount" class="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" value="500000" required></label><div class="bank-card"><div class="bank-logo">TÀI KHOẢN MINH HỌA</div><strong>DEMO • QUỸ NHÓM</strong><small>Thủ quỹ: ${esc(names[2])} · Chưa liên kết ngân hàng</small></div><div class="note">Chưa chuyển tiền thật. Quỹ tăng khi thủ quỹ xác nhận.</div><button class="primary" type="submit">Thử gửi yêu cầu nộp quỹ</button></form>`);$('#contribute-form').onsubmit=e=>{e.preventDefault();const amount=Number(e.target.amount.value);if(!Number.isSafeInteger(amount)||amount<=0||amount>100000000)return;pendingContributions.push({amount});close();go('fund');toast('Đã tạo yêu cầu mẫu, chờ thủ quỹ xác nhận.');};}
-function transfer(from,to,amount){if(from!==0){show(`<h2 class="sheet-title">Khoản bạn được nhận</h2><p class="sheet-sub">${esc(names[from])} → Bạn</p><div class="money">${fmt(amount)}</div><div class="note">Người trả gửi xác nhận sau khi chuyển tiền. Bạn kiểm tra tài khoản trước khi xác nhận đã nhận.</div>`);return;}const pending=payments.some(p=>p.from===from&&p.to===to&&p.status==='pending');show(`<h2 class="sheet-title">Thanh toán cho ${esc(names[to])}</h2><form id="payment-form"><label class="field">Số tiền thanh toán (₫)<input class="amount" name="amount" type="number" inputmode="numeric" min="1" max="${amount}" step="1" value="${amount}" required></label><p class="sub">Tối đa ${fmt(amount)}</p><div class="bank-card"><div class="bank-logo">THÔNG TIN NHẬN TIỀN</div><strong>${names[to].toUpperCase()} · DEMO</strong><small>Chưa liên kết tài khoản ngân hàng</small><div class="row"><span>Nội dung</span><strong>CHUNG TRA ${names[to].toUpperCase()}</strong></div><button type="button" class="secondary" data-action="copy" data-copy="CHUNG TRA ${names[to].toUpperCase()}">Sao chép nội dung</button></div><label class="upload">${icon('photo')}<span>Thêm ảnh chuyển khoản</span><input name="proof" type="file" accept="image/*" aria-label="Ảnh chuyển khoản"></label><div class="note">Không chuyển tiền thật. Công nợ giảm khi người nhận xác nhận.</div><p class="error" id="payment-error"></p><button class="primary" type="submit" ${pending?'disabled':''}>${pending?'Đang chờ xác nhận':'Thử báo đã chuyển tiền'}</button></form>`);$('#payment-form').proof.onchange=e=>{e.target.parentElement.querySelector('span').textContent=e.target.files[0]?.name||'Thêm ảnh chuyển khoản';};$('#payment-form').onsubmit=e=>{e.preventDefault();const n=Number(e.target.amount.value), file=e.target.proof.files[0];if(!Number.isSafeInteger(n)||n<=0||n>amount)return;if(file&&(!file.type.startsWith('image/')||file.size>10*1024*1024)){$('#payment-error').textContent='Chọn ảnh dưới 10 MB.';return;}payments.push({from,to,amount:n,status:'pending',proof:file?URL.createObjectURL(file):null});close();go('home');toast('Đã gửi yêu cầu mẫu. Công nợ chưa thay đổi.');};}
+function contribute(){if(!fundEnabled)return;show(`<h2 class="sheet-title">Nộp quỹ</h2><form id="contribute-form"><label class="field">Số tiền nộp quỹ (₫)<input name="amount" class="amount" type="number" inputmode="numeric" min="1" max="100000000" step="1" value="500000" required></label><div class="bank-card"><div class="bank-logo">TÀI KHOẢN MINH HỌA</div><strong>DEMO • QUỸ NHÓM</strong><small>Thủ quỹ: ${esc(names[2])} · Chưa liên kết ngân hàng</small></div><div class="note">Chưa chuyển tiền thật. Quỹ tăng khi thủ quỹ xác nhận.</div></form>`,'<button class="primary" type="submit" form="contribute-form">Gửi yêu cầu nộp quỹ</button>');$('#contribute-form').onsubmit=e=>{e.preventDefault();const amount=Number(e.target.amount.value);if(!Number.isSafeInteger(amount)||amount<=0||amount>100000000)return;pendingContributions.push({amount});close();go('fund');toast('Đã tạo yêu cầu mẫu, chờ thủ quỹ xác nhận.');};}
+function transfer(from,to,amount){if(from!==0){show(`<h2 class="sheet-title">Khoản bạn được nhận</h2><p class="sheet-sub">${esc(names[from])} → Bạn</p><div class="money">${fmt(amount)}</div><div class="note">Người trả gửi xác nhận sau khi chuyển tiền. Bạn kiểm tra tài khoản trước khi xác nhận đã nhận.</div>`);return;}const pending=payments.some(p=>p.from===from&&p.to===to&&p.status==='pending');show(`<h2 class="sheet-title">Thanh toán cho ${esc(names[to])}</h2><form id="payment-form"><label class="field">Số tiền thanh toán (₫)<input class="amount" name="amount" type="number" inputmode="numeric" min="1" max="${amount}" step="1" value="${amount}" required></label><p class="sub">Tối đa ${fmt(amount)}</p><div class="bank-card"><div class="bank-logo">THÔNG TIN NHẬN TIỀN</div><strong>${names[to].toUpperCase()} · DEMO</strong><small>Chưa liên kết tài khoản ngân hàng</small><div class="row"><span>Nội dung</span><strong>CHUNG TRA ${names[to].toUpperCase()}</strong></div><button type="button" class="secondary" data-action="copy" data-copy="CHUNG TRA ${names[to].toUpperCase()}">Sao chép nội dung</button></div><label class="upload">${icon('photo')}<span>Thêm ảnh chuyển khoản</span><input name="proof" type="file" accept="image/*" aria-label="Ảnh chuyển khoản"></label><div class="note">Không chuyển tiền thật. Công nợ giảm khi người nhận xác nhận.</div><p class="error" id="payment-error"></p></form>`,`<button class="primary" type="submit" form="payment-form" ${pending?'disabled':''}>${pending?'Đang chờ xác nhận':'Báo đã chuyển tiền'}</button>`);$('#payment-form').proof.onchange=e=>{e.target.parentElement.querySelector('span').textContent=e.target.files[0]?.name||'Thêm ảnh chuyển khoản';};$('#payment-form').onsubmit=e=>{e.preventDefault();const n=Number(e.target.amount.value), file=e.target.proof.files[0];if(!Number.isSafeInteger(n)||n<=0||n>amount)return;if(file&&(!file.type.startsWith('image/')||file.size>10*1024*1024)){$('#payment-error').textContent='Chọn ảnh dưới 10 MB.';return;}payments.push({from,to,amount:n,status:'pending',proof:file?URL.createObjectURL(file):null});close();go('home');toast('Đã gửi yêu cầu mẫu. Công nợ chưa thay đổi.');};}
 function verifyPayment(i){const p=payments[i];show(`<h2 class="sheet-title">Xác nhận nhận tiền</h2><p class="sheet-sub">Xem thử vai trò của ${esc(names[p.to])}</p><div class="money">${fmt(p.amount)}</div><div class="detail-list"><div class="row"><span>Người gửi</span><strong>${esc(names[p.from])}</strong></div><div class="row"><span>Người nhận</span><strong>${esc(names[p.to])}</strong></div></div>${p.proof?`<img class="receipt-image" src="${p.proof}" alt="Minh chứng chuyển khoản">`:'<div class="receipt-placeholder">Chưa có ảnh minh chứng</div>'}<div class="note">Chỉ xác nhận khi đã kiểm tra tiền vào tài khoản. Trong bản mẫu, thao tác này mô phỏng bước người nhận duyệt.</div><button class="primary" data-action="approve-payment" data-id="${i}">Mô phỏng: đã nhận đủ tiền</button><button class="secondary" style="margin-top:10px" data-action="reject-payment" data-id="${i}">Mô phỏng: chưa nhận được</button>`);}
 function verifyContribution(i){show(`<h2 class="sheet-title">Xác nhận nộp quỹ</h2><p class="sheet-sub">Xem thử vai trò thủ quỹ An</p><div class="money">${fmt(pendingContributions[i].amount)}</div><div class="note">Xác nhận sau khi tiền vào tài khoản quỹ. Thao tác thử sẽ tăng số dư quỹ trong phiên này.</div><button class="primary" data-action="approve-contribution" data-id="${i}">Mô phỏng: quỹ đã nhận tiền</button>`);}
 const actions={home:()=>go('home'),fund:()=>go('fund'),debts:()=>show(debtPage()),activity:()=>go('activity'),members,add:()=>addBill(),'edit-draft':()=>addBill(draft),contribute,bill:b=>billDetail(+b.dataset.id),'select-all':()=>{const boxes=[...$('#bill-form').querySelectorAll('[name=member]')];const checked=boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!checked);updateSplit();},'save-bill':()=>{if(!draft)return;bills.unshift(draft);draft=null;receiptUrl=null;close();render();toast('Đã thêm bill và cập nhật phần chia.');},transfer:b=>transfer(+b.dataset.from,+b.dataset.to,+b.dataset.amount),'verify-payment':b=>verifyPayment(+b.dataset.id),'approve-payment':b=>{const p=payments[+b.dataset.id];if(p.status!=='pending')return;const live=currentTransfers().find(t=>t.from===p.from&&t.to===p.to);if(!live||p.amount>live.amount){toast('Số dư đã thay đổi. Hãy từ chối và lập yêu cầu mới.');return;}p.status='confirmed';p.confirmedPeriod=period.number;close();render();toast('Đã xác nhận mẫu. Công nợ được cập nhật.');},'reject-payment':b=>{payments[+b.dataset.id].status='rejected';close();render();toast('Đã từ chối yêu cầu mẫu. Công nợ giữ nguyên.');},'verify-contribution':b=>verifyContribution(+b.dataset.id),'approve-contribution':b=>{const i=+b.dataset.id;deposits+=pendingContributions[i].amount;fundEvents.unshift({title:'Bạn đã nộp quỹ',amount:pendingContributions[i].amount});pendingContributions.splice(i,1);close();render();toast('Quỹ đã được cập nhật trong bản mẫu.');},refund:button=>{const b=bills.find(b=>b.id===+button.dataset.id);show(`<h2 class="sheet-title">Hoàn tiền ứng</h2><p class="sheet-sub">Quỹ → ${esc(names[b.payer])} · ${esc(b.title)}</p><div class="money">${fmt(b.amount)}</div><div class="note">Thao tác mẫu mô phỏng người ứng đã nhận tiền hoàn từ quỹ. Tiền trong quỹ và khoản cần hoàn giảm tương ứng.</div><button class="primary" data-action="approve-refund" data-id="${b.id}">Mô phỏng: đã nhận tiền hoàn</button>`);},'approve-refund':button=>{const b=bills.find(b=>b.id===+button.dataset.id);if(!b.refunded){if(b.amount>fund().cash){toast('Tiền quỹ thực có chưa đủ để hoàn khoản ứng này.');return;}refunded+=b.amount;b.refunded=true;fundEvents.unshift({title:'Quỹ hoàn ứng cho '+names[b.payer],amount:-b.amount});}close();render();toast('Đã ghi nhận hoàn ứng trong bản mẫu.');},copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Đã sao chép nội dung.');}catch{toast('Bạn có thể chọn và sao chép nội dung trên thẻ.');}},profile:()=>show(`<h2 class="sheet-title">Chào bạn 👋</h2><p class="sheet-sub">Bạn đang khám phá Chung — bản thiết kế Share Bill.</p><div class="note">Một tài khoản tham gia nhiều nhóm. Bạn đang xem ${esc(groupName)} với ${names.length} thành viên. Mọi thao tác chỉ diễn ra trong phiên xem thử; không gửi ảnh lên máy chủ, không chuyển tiền thật. Tải lại trang sẽ đặt lại bản mẫu.</div><button class="primary" data-action="close">Tiếp tục khám phá</button>`),close};
@@ -554,11 +601,11 @@ function createGroup(groupLabel,people,useFund=false){
  return g;
 }
 function createGroupForm(){
- show(`<h2 class="sheet-title">Tạo nhóm</h2><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Dòng đầu tiên là bạn.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong></span></label><p class="error" id="group-error" role="alert"></p><button class="primary" type="submit">Tạo nhóm</button><button class="secondary spaced" type="button" data-action="close">Để sau</button></form>`);
+ show(`<h2 class="sheet-title">Tạo nhóm</h2><form id="create-group-form"><label class="field">Tên nhóm<input name="groupName" required maxlength="80" placeholder="Ví dụ: Hội ăn trưa" autocomplete="off"></label><label class="field">Thành viên — mỗi dòng một người<textarea name="people" rows="5" required>Bạn\nHuy\nBình</textarea></label><p class="sub">Dòng đầu tiên là bạn.</p><label class="fund-choice"><input name="useFund" type="checkbox"><span><strong>Dùng quỹ chung</strong></span></label><p class="error" id="group-error" role="alert"></p></form>`,'<button class="secondary" type="button" data-action="close">Để sau</button><button class="primary" type="submit" form="create-group-form">Tạo nhóm</button>');
  $('#create-group-form').onsubmit=e=>{
   e.preventDefault();
   try{createGroup(e.target.elements.namedItem('groupName').value,e.target.elements.namedItem('people').value,e.target.elements.namedItem('useFund').checked===true);toast('Đã tạo nhóm.');}
-  catch(error){$('#group-error').textContent=error.message;}
+  catch(error){$('#group-error').textContent=error.message;$('#group-error').scrollIntoView?.({block:'nearest'});}
  };
 }
 function switchGroup(id){
@@ -666,6 +713,33 @@ function joinQueue(){const g=accessGroup();show(`<h2 class="sheet-title">Trưở
 Object.assign(actions,{members,invite:()=>invitationView(),'invite-person':b=>invitationView('personal',b.dataset.id),'invite-general':()=>invitationView('general'),'invite-preview':()=>invitePreview(),'guest-tab':b=>invitePreview(b.dataset.tab),'claim-profile':claimProfile,'join-queue':joinQueue,'join-approve':b=>{try{const s=accessGroup().access;const target=$('#target-'+b.dataset.id).value;if(!target)throw Error('Hãy chọn hồ sơ hoặc tạo thành viên mới.');Membership.approve(s,b.dataset.id,target==='new'?null:target,s.leaderId);refreshMembers();joinQueue();}catch(err){inviteError(err);}},'join-reject':b=>{try{const s=accessGroup().access;Membership.reject(s,b.dataset.id,s.leaderId);joinQueue();}catch(err){inviteError(err);}},'invite-revoke':()=>{const s=inviteContext().access;Membership.revoke(s,inviteToken,s.leaderId);invitePreview();},'invite-expire':()=>{inviteContext().access.links.find(l=>l.token===inviteToken).expiresAt=0;invitePreview();}});
 function openInviteHash(){if(!location.hash.startsWith('#invite/'))return;const parts=location.hash.slice(1).split('/');inviteGroupId=parts[1];inviteToken=parts[2];if(groups.some(g=>g.id===inviteGroupId)&&inviteGroupId!==activeGroupId)switchGroup(inviteGroupId);invitePreview();}
 window.addEventListener('hashchange',openInviteHash);openInviteHash();
+
+</script>
+<script>
+// Safari's keyboard changes the visual viewport without resizing the layout viewport.
+(() => {
+ const viewport=window.visualViewport;
+ function keepInputVisible(){
+  const sheet=document.querySelector('#sheet'),body=document.querySelector('#sheet-content'),input=document.activeElement;
+  if(!sheet?.open||!body?.contains(input)||!input.matches('input,select,textarea'))return;
+  const bounds=body.getBoundingClientRect(),field=input.getBoundingClientRect();
+  if(field.bottom>bounds.bottom-12)body.scrollTop+=field.bottom-bounds.bottom+12;
+  else if(field.top<bounds.top+12)body.scrollTop+=field.top-bounds.top-12;
+ }
+ function sync(resize=false){
+  // Let pinch zoom magnify the existing layout instead of shrinking it again.
+  if(viewport&&viewport.scale!==1)return;
+  const style=document.documentElement.style;
+  style.setProperty('--visual-height',`${viewport?.height??window.innerHeight}px`);
+  style.setProperty('--visual-top',`${viewport?.offsetTop??0}px`);
+  if(resize)requestAnimationFrame(keepInputVisible);
+ }
+ window.addEventListener('resize',()=>sync(true));
+ viewport?.addEventListener('resize',()=>sync(true));
+ viewport?.addEventListener('scroll',()=>sync());
+ document.addEventListener('focusin',()=>requestAnimationFrame(keepInputVisible));
+ sync();
+})();
 
 </script>
 </body></html>

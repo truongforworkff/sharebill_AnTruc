@@ -203,3 +203,41 @@ nav#nav button{color:#6c6c70}
 
 body:has(dialog[open]){overflow:hidden}
 dialog{scrollbar-width:none}dialog::-webkit-scrollbar{display:none}
+
+/* Shared mobile sheets: only the body scrolls; actions stay in the visible viewport. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+dialog{--sheet-gap:max(8px,env(safe-area-inset-top));position:fixed;inset:calc(var(--visual-top,0px) + var(--sheet-gap)) 0 auto;margin:0 auto;padding:0;width:min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)),460px);max-height:calc(var(--visual-height,100dvh) - var(--sheet-gap) - 8px);overflow:hidden;border-radius:22px}
+dialog[open]{display:flex;flex-direction:column}
+dialog[data-form=true]{height:calc(var(--visual-height,100dvh) - var(--sheet-gap) - 8px)}
+.sheet-top{position:relative;height:44px;min-height:44px;flex:none;background:var(--paper)}
+.sheet-top .close{right:8px;top:0;color:#6c6c70}.sheet-top .handle{background:#c7c7cc}
+#sheet-content{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 20px max(16px,env(safe-area-inset-bottom));scroll-padding-block:12px;scrollbar-width:thin}
+#sheet-content h2{margin-top:0;overflow-wrap:anywhere}
+#sheet-content .sheet-sub{margin:4px 0 12px;overflow-wrap:anywhere}
+#sheet-actions{display:flex;gap:10px;flex:none;padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid #e5e5ea;background:var(--paper)}
+#sheet-actions[hidden]{display:none}
+#sheet-actions>button{flex:1;min-width:0;min-height:48px;width:auto;margin:0;padding:10px 12px;white-space:normal;font-size:16px}
+#sheet-content input:not([type=checkbox]):not([type=radio]):not([type=file]),#sheet-content select,#sheet-content textarea{font-size:16px;max-width:100%;min-width:0;scroll-margin-block:12px}
+#sheet-content textarea{width:100%;box-sizing:border-box;resize:vertical}
+#sheet-content .action-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sheet-content .row{flex-wrap:wrap;overflow-wrap:anywhere}
+#sheet-content .row>*,#sheet-content .transaction>span{min-width:0;overflow-wrap:anywhere}
+#bill-form .bill-amount{margin:0 0 12px}
+#sheet-content #bill-form input.amount{font-size:clamp(28px,9vw,40px);min-height:48px;height:56px;padding:0}
+#bill-form input[name=title]{min-height:48px;padding:12px 14px}
+.bill-split-mode{margin:16px 0 8px}
+.bill-split-mode label{min-width:0}.bill-split-mode span{min-height:44px;display:flex;align-items:center;justify-content:center;padding:6px}
+#bill-form .member-choice{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#bill-form .member-choice>span{min-width:0}
+#bill-form .member-choice:has(input:checked)::before{flex-shrink:0}
+#bill-form .member-grid{gap:6px;margin-bottom:8px}
+#bill-form .bill-payment .field{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr);gap:10px;padding:2px 14px}
+#bill-form .bill-payment select{width:100%;font-size:16px;text-overflow:ellipsis}
+#bill-form .manual-share-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,45%) auto;gap:6px;padding:4px 12px}
+#bill-form .manual-share-row[hidden]{display:none}
+#bill-form .manual-share-row input{width:100%}
+#bill-form #split-hint{padding:4px 0 12px}
+#bill-form #fund-hint{margin:10px 0 0}
+#receipt-preview img{max-height:22dvh}
+@media(max-width:360px){#sheet-content{padding-left:14px;padding-right:14px}#sheet-actions{padding-left:14px;padding-right:14px}.sheet-title{font-size:21px}#bill-form .bill-payment .field{grid-template-columns:1fr}#bill-form .bill-payment .field>span{padding-top:8px;font-size:12px}#bill-form .bill-payment select{padding-top:0;text-align:left}}
+@media(max-height:500px){dialog{--sheet-gap:0px;border-radius:0;max-height:var(--visual-height,100dvh)}dialog[data-form=true]{height:var(--visual-height,100dvh)}.sheet-top{height:36px;min-height:36px}.sheet-top .close{height:36px}#sheet-actions{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}#sheet-actions>button{min-height:44px}#bill-form .bill-amount{margin-bottom:6px}#sheet-content #bill-form input.amount{height:44px;min-height:44px}.bill-split-mode{margin-top:10px}}

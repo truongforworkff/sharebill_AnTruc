@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../viewport.js'),'utf8');
+function page(visual=true){
+ const style=new Map(),events={},frame=[];
+ const viewport=visual?{height:844,offsetTop:0,scale:1,addEventListener(type,fn){events['visual-'+type]=fn;}}:undefined;
+ const input={matches:()=>true,getBoundingClientRect:()=>({top:650,bottom:700})};
+ const body={scrollTop:0,contains:e=>e===input,getBoundingClientRect:()=>({top:50,bottom:280})};
+ const sheet={open:false};
+ const document={documentElement:{style:{setProperty:(key,value)=>style.set(key,value)}},activeElement:input,querySelector:s=>s==='#sheet'?sheet:body,addEventListener:(type,fn)=>events[type]=fn};
+ const window={visualViewport:viewport,innerHeight:667,addEventListener:(type,fn)=>events[type]=fn};
+ vm.runInNewContext(source,{window,document,requestAnimationFrame:fn=>frame.push(fn)});
+ return {style,events,frame,viewport,body,sheet,input};
+}
+const p=page();
+assert.equal(p.style.get('--visual-height'),'844px');
+p.sheet.open=true;p.viewport.height=350;p.viewport.offsetTop=90;
+p.events['visual-resize']();
+assert.equal(p.style.get('--visual-height'),'350px');
+assert.equal(p.style.get('--visual-top'),'90px');
+p.frame.shift()();assert.equal(p.body.scrollTop,432);
+p.input.getBoundingClientRect=()=>({top:20,bottom:64});
+p.events.focusin();p.frame.shift()();assert.equal(p.body.scrollTop,390);
+p.viewport.scale=2;p.viewport.height=175;p.events['visual-resize']();
+assert.equal(p.style.get('--visual-height'),'350px');assert.equal(p.frame.length,0);
+p.viewport.scale=1;p.viewport.height=844;p.viewport.offsetTop=0;p.events['visual-resize']();
+assert.equal(p.style.get('--visual-height'),'844px');assert.equal(p.style.get('--visual-top'),'0px');
+p.sheet.open=false;p.frame.shift()();assert.equal(p.body.scrollTop,390);
+const fallback=page(false);
+assert.equal(fallback.style.get('--visual-height'),'667px');
+assert.equal(fallback.style.get('--visual-top'),'0px');
+console.log('Passed: keyboard viewport, vertical pan, focused field visibility, pinch zoom, close and fallback.');
