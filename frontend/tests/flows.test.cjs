@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const context=vm.createContext({assert,Money:require('../money.js'),Date,console});
 vm.runInContext(`const names=['Bạn','Bình','An','Chi','Dũng','Hà','Linh','Minh'];
-let bills=[{id:1,amount:200000,ids:[0],payer:1,source:'personal'}],payments=[],pendingContributions=[];
+let fundEnabled=true,bills=[{id:1,amount:200000,ids:[0],payer:1,source:'personal'}],payments=[],pendingContributions=[];
 const balances=()=>Money.balances(bills,payments,8), fund=()=>({cash:4000000,owed:0,available:4000000});
 const fmt=n=>String(n), close=()=>{},render=()=>{},toast=()=>{},show=()=>{};`,context);
 vm.runInContext(fs.readFileSync(require.resolve('../flows.js'),'utf8'),context);

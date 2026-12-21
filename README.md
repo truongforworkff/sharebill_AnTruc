@@ -10,7 +10,7 @@
 - [Gói giao diện](Chung-Mobile-Prototype.zip)
 - [Hướng dẫn dùng bản mẫu](frontend/HUONG-DAN.txt)
 
-FRS hiện tại là 0.7, bổ sung chat riêng theo nhóm. Từ bản 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
+FRS hiện tại là 0.8: tiền cộng dồn từng người hiển thị ngay trong nhóm, quỹ tùy chọn theo nhóm; giữ chat riêng từ 0.7. Từ bản 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
 
 ## Chạy giao diện
 
@@ -58,7 +58,7 @@ Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, 
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 37 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã chạy 38 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
 
 ### Chat nhóm (17/12/2026)
 
@@ -70,14 +70,14 @@ HTML giữ tin và bản nháp riêng từng nhóm trong phiên; tải lại s�
 
 - Mở app vào danh sách nhóm, kể cả khi đã xem một nhóm ở lần dùng trước.
 - Nút Tạo nhóm ở giữa thanh dưới; bên trái là Nhóm, bên phải là Với từng người.
-- Chạm nhóm mới mở Tổng quan / Quỹ / Công nợ / Hoạt động của nhóm đó.
-- Nhóm vừa tạo có sổ và quỹ rỗng; hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
+- Chạm nhóm mở Chat / Tổng quan / Hoạt động; chỉ nhóm bật quỹ mới có mục Quỹ. Tổng quan hiển thị Còn phải trả và Cần thu của từng người, chạm để xem chi tiết; không còn tab Công nợ riêng.
+- Nhóm vừa tạo có sổ rỗng; lựa chọn Dùng quỹ chung mặc định tắt (bật thì hiện quỹ dù còn 0đ); hủy form không thêm nhóm. Flutter lưu trên thiết bị, HTML giữ trong phiên.
 - Thay đổi đã cập nhật mã Flutter và bản HTML; APK 0.3.0 đã phát hành trước đó chưa chứa điều hướng mới.
 
 ### Bổ sung ở bản 0.2
 
 - **Nhóm của tôi:** xem số thành viên, vai trò, tổng nợ, tổng cần thu và quỹ khả dụng của từng nhóm; chạm để chuyển nhóm. Khi đổi nhóm giữ đúng tài khoản đang xem nếu tài khoản có trong nhóm.
-- **Giải thích số dư (FR15):** vào Công nợ → Vì sao có số tiền này; lọc theo một người hoặc cả nhóm. Mỗi dòng có khoản tăng/giảm, số dư lũy kế và bill/chứng từ gốc. Quỹ, khoản chưa xác nhận, bị từ chối và đã đảo không được cộng vào công nợ. Hai tổng nợ/thu vẫn giữ riêng.
+- **Giải thích số dư (FR15):** vào nhóm → mở thành viên → Vì sao có số tiền này; lọc theo một người hoặc cả nhóm. Mỗi dòng có khoản tăng/giảm, số dư lũy kế và bill/chứng từ gốc. Quỹ, khoản chưa xác nhận, bị từ chối và đã đảo không được cộng vào công nợ. Hai tổng nợ/thu vẫn giữ riêng.
 - **Ngày và ghi chú bill (FR03):** nhập ngày phát sinh không ở tương lai, ghi chú tối đa 500 ký tự; lưu cùng chứng từ, giữ khi xác nhận và xem được qua link khách mô phỏng. Ngày dùng để tra cứu; bill nhập muộn được ghi nhận vào kỳ hiện tại, không sửa snapshot kỳ cũ. Dữ liệu phiên bản trước vẫn đọc được.
 
 Bản này tiếp tục hoàn thiện ứng dụng cục bộ. Phần FR15 giải thích giao dịch đã có; đề xuất thanh toán qua bù trừ toàn nhóm vẫn chưa được triển khai. Backend, xác thực tài khoản, phân quyền và đồng bộ nhiều thiết bị chưa hoàn thành.
@@ -96,6 +96,10 @@ Vào nhóm → Thêm khoản chi → **Chọn ảnh bill · Tự chia tiền**. 
 - iOS: Apple Vision có sẵn trên hệ điều hành; cần xác nhận bằng build/test trên Mac và iPhone.
 - Flutter web: Tesseract.js 6.0.1 chạy trong trình duyệt, tải engine/model từ jsDelivr và Project Naptha khi cần. Cần mạng cho lần đọc đầu; ảnh không gửi tới máy chủ OCR.
 
-Đọc ảnh không xác thực ngân hàng và không tự biết ai tham gia/người trả. Bill đủ nhóm vẫn áp dụng quỹ; ảnh trả nợ/nộp quỹ dùng luồng xác nhận riêng. Bản HTML độc lập ở frontend chưa có OCR.
+Đọc ảnh không xác thực ngân hàng và không tự biết ai tham gia/người trả. Bill đủ nhóm áp dụng quỹ nếu nhóm bật quỹ; nhóm không quỹ luôn chia cá nhân; ảnh trả nợ/nộp quỹ dùng luồng xác nhận riêng. Bản HTML độc lập ở frontend chưa có OCR.
 
 Sửa quỹ thiếu: chọn một thành viên trả trước vẫn lưu được bill đủ nhóm; quỹ ghi khoản cần hoàn, không giảm tiền thực có. Phần thiếu được hiển thị rõ. Chỉ chi trực tiếp từ quỹ/hoàn ứng mới bị chặn khi không đủ tiền.
+
+### Tiền từng người và quỹ tùy chọn (21/12/2026)
+
+Mở nhóm là thấy tổng cộng dồn còn phải trả/cần thu của mọi thành viên. Hai chiều giữ riêng sau đối trừ từng cặp, chỉ trừ thanh toán đã xác nhận; chạm tên xem người nhận/người cần trả. Nhóm Ăn trưa văn phòng minh họa không dùng quỹ. Tạo nhóm có lựa chọn Dùng quỹ chung; Flutter lưu lựa chọn, nhóm cũ thiếu trường cấu hình giữ quy tắc quỹ cũ. Thay đổi này chưa có trong APK/iOS đã phát hành.

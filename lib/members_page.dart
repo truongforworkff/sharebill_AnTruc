@@ -147,7 +147,7 @@ class _MembersPageState extends State<MembersPage> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Bạn nợ ${money(owe)}\nNợ bạn ${money(receive)}\nQuỹ khả dụng ${money(g.balances.available)}',
+                'Bạn nợ ${money(owe)}\nNợ bạn ${money(receive)}${g.fundEnabled ? '\nQuỹ khả dụng ${money(g.balances.available)}' : ''}',
                 style: const TextStyle(fontSize: 18),
               ),
             ),
@@ -155,7 +155,14 @@ class _MembersPageState extends State<MembersPage> {
           ExpansionTile(
             title: const Text('Thành viên'),
             children: g.members
-                .map((x) => ListTile(title: Text(x.name)))
+                .map(
+                  (x) => ListTile(
+                    title: Text(x.name),
+                    subtitle: Text(
+                      'Còn phải trả ${money(ts.where((t) => t.from == x.id).fold<int>(0, (s, t) => s + t.amount))} · Cần thu ${money(ts.where((t) => t.to == x.id).fold<int>(0, (s, t) => s + t.amount))}',
+                    ),
+                  ),
+                )
                 .toList(),
           ),
           ExpansionTile(
@@ -172,23 +179,24 @@ class _MembersPageState extends State<MembersPage> {
                 )
                 .toList(),
           ),
-          ExpansionTile(
-            title: const Text('Quỹ và tiền ứng'),
-            children: [
-              ListTile(
-                title: const Text('Tiền thực có'),
-                trailing: Text(money(g.balances.cash)),
-              ),
-              ...g.balances.owedByFund.entries
-                  .where((e) => e.value > 0)
-                  .map(
-                    (e) => ListTile(
-                      title: Text('Cần hoàn ${g.memberName(e.key)}'),
-                      trailing: Text(money(e.value)),
+          if (g.fundEnabled)
+            ExpansionTile(
+              title: const Text('Quỹ và tiền ứng'),
+              children: [
+                ListTile(
+                  title: const Text('Tiền thực có'),
+                  trailing: Text(money(g.balances.cash)),
+                ),
+                ...g.balances.owedByFund.entries
+                    .where((e) => e.value > 0)
+                    .map(
+                      (e) => ListTile(
+                        title: Text('Cần hoàn ${g.memberName(e.key)}'),
+                        trailing: Text(money(e.value)),
+                      ),
                     ),
-                  ),
-            ],
-          ),
+              ],
+            ),
           ExpansionTile(
             title: Text('Chat nhóm · ${g.messages.length} tin nhắn'),
             children: g.messages.isEmpty

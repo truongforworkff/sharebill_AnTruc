@@ -15,7 +15,7 @@ const document = {
   },
 };
 const context = vm.createContext({
-  assert, document, Money: require('../money.js'),
+  assert, document, elements, Money: require('../money.js'),
   setTimeout: () => 0, clearTimeout() {},
 });
 for (const file of ['flows.js', 'app.js', 'groups.js']) {
@@ -49,5 +49,21 @@ vm.runInContext(`
   assert.equal(fund().owed,0);
   actions['approve-refund'](refundButton);
   assert.equal(refunded,300000);
+  fundEnabled=false;draft=null;bills=[];payments=[];deposits=0;refunded=0;
+  form.source={value:'',dataset:{}};
+  elements.set('#bill-form',form);
+  elements.set('#payer-field',{classList:{toggle(){}}});
+  updateSplit();
+  assert.equal(form.source.value,'personal');
+  assert.doesNotMatch(form.source.innerHTML,/value="fund"|value="advance"/);
+  submit();
+  assert.equal(draft.source,'personal');
+  actions['save-bill']();
+  assert.equal(fund().owed,0);
+  assert.equal(Money.personalDebts(bills,payments,names.length,0).owe,37500);
+  form.source.value='advance';submit();
+  assert.equal(draft,null);
+  assert.match($('#bill-error').textContent,/chia tiền cá nhân/);
+
 `, context);
 console.log('Passed: personal advances with empty fund, direct cash guard, refund cash guard and duplicate protection.');

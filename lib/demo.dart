@@ -89,6 +89,7 @@ List<BillGroup> demoGroups() {
       id: newId(),
       name: name,
       treasurer: ms.first.id,
+      fundEnabled: name != 'Ăn trưa văn phòng',
       members: ms,
     );
   }

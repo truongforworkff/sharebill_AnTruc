@@ -100,3 +100,7 @@ Chọn “Thử vai” để xem tin hai chiều trên cùng thiết bị. Khôn
 Tin nhắn và bản nháp giữ riêng theo nhóm trong phiên; tải lại trang sẽ đặt lại.
 Khách có link riêng xem Chat trong bảng mời, không gửi tin cho đến khi liên kết tài khoản.
 Chưa có máy chủ đồng bộ, thông báo đẩy, tệp đính kèm hoặc trạng thái đã đọc.
+
+TIỀN TỪNG NGƯỜI & QUỸ TÙY CHỌN (0.8)
+Mở nhóm → thấy Còn phải trả / Cần thu cộng dồn của từng thành viên. Chạm tên để xem trả cho ai, thu từ ai. Thanh toán của bạn mở ngay trong nhóm; bỏ tab Công nợ riêng.
+Nhóm Ăn trưa văn phòng không dùng quỹ. Khi tạo nhóm, bật Dùng quỹ chung nếu cần; quỹ 0đ vẫn hiện nếu đã bật. Nhóm không quỹ chia cá nhân cả khi đủ người.

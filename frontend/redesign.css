@@ -61,3 +61,21 @@ body[data-view=chat] main{padding:0}
 .chat-composer textarea{flex:1;min-width:0;resize:none;field-sizing:content;min-height:48px;max-height:120px;background:white;border:1px solid #d2d3e7;border-radius:18px;padding:13px;font:inherit;font-size:16px;line-height:1.4;color:#252943}
 .chat-composer button{height:48px;width:48px;flex-shrink:0;background:#4148bc;color:white;border-radius:16px;display:grid;place-items:center}
 .guest-chat{display:flex;flex-direction:column;gap:12px}.pill-tabs{overflow-x:auto}.pill-tabs button{white-space:nowrap}
+
+/* Group balances stay visible without opening another page. */
+.member-balances{margin:22px 0 26px}
+.member-balances>.sub{margin-bottom:14px;line-height:1.6}
+.member-balance{margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.member-balance summary{cursor:pointer;list-style:none;padding:14px 16px}
+.member-balance summary::-webkit-details-marker{display:none}
+.member-balance summary:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.member-balance-name{display:flex;align-items:center;gap:10px;min-width:0}
+.member-balance-name>strong{flex:1;overflow-wrap:anywhere;font-size:14px}
+.member-balance-name>.sub{flex-shrink:0;font-size:10px}
+.member-balance .group-money{margin-top:12px}
+.member-balance .group-money b{font-size:18px;font-variant-numeric:tabular-nums}
+.member-balance-detail{padding:0 16px 16px;border-top:1px solid var(--line)}
+.member-balance-detail>.sub{margin-top:12px}
+.fund-choice{display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.fund-choice input{width:20px;height:20px;accent-color:var(--green)}
+.fund-choice small{display:block;margin-top:5px;color:var(--muted);line-height:1.5}

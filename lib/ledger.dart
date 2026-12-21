@@ -187,6 +187,7 @@ class Balances {
 
 class BillGroup {
   final String id, name, treasurer;
+  final bool fundEnabled;
   final List<Member> members;
   final List<Entry> entries;
   final List<ChatMessage> messages;
@@ -196,6 +197,7 @@ class BillGroup {
     required this.id,
     required this.name,
     required this.treasurer,
+    this.fundEnabled = true,
     required List<Member> members,
     List<Entry> entries = const [],
     List<ChatMessage> messages = const [],
@@ -403,10 +405,10 @@ class BillGroup {
         .where((m) => participants.contains(m.id))
         .map((m) => m.id)
         .toList();
-    final all = ordered.length == members.length;
+    final useFund = fundEnabled && ordered.length == members.length;
     require(
-      hasMember(payer) || (all && payer == fundId),
-      'Chỉ dùng quỹ khi đủ tất cả thành viên.',
+      hasMember(payer) || (useFund && payer == fundId),
+      'Chỉ dùng quỹ khi nhóm bật quỹ và đủ tất cả thành viên.',
     );
     final pending = payer == fundId && actor != treasurer;
     final e = Entry(
@@ -419,7 +421,7 @@ class BillGroup {
       amount: amount,
       createdAt: DateTime.now().toIso8601String(),
       participants: ordered,
-      fundExpense: all,
+      fundExpense: useFund,
       occurredOn: occurredOn,
       note: note.trim(),
       evidence: evidence,
@@ -444,6 +446,10 @@ class BillGroup {
     require(
       [EntryKind.deposit, EntryKind.payment, EntryKind.refund].contains(kind),
       'Loại yêu cầu không hợp lệ.',
+    );
+    require(
+      kind == EntryKind.payment || fundEnabled,
+      'Nhóm không dùng quỹ chung.',
     );
     final payer = kind == EntryKind.refund ? fundId : actor;
     if (kind == EntryKind.deposit) {
@@ -550,6 +556,7 @@ class BillGroup {
     'joinRequests': joinRequests,
     'membershipAudit': membershipAudit,
     'treasurer': treasurer,
+    'fundEnabled': fundEnabled,
     'members': members.map((m) => m.toJson()).toList(),
     'entries': entries.map((e) => e.toJson()).toList(),
     'messages': messages.map((m) => m.toJson()).toList(),
@@ -560,6 +567,8 @@ class BillGroup {
       id: j['id'] as String,
       name: j['name'] as String,
       treasurer: j['treasurer'] as String,
+      // Older groups used the fund rule for every full-group bill.
+      fundEnabled: j['fundEnabled'] as bool? ?? true,
       workflow: j['workflow'] == null
           ? null
           : Map<String, dynamic>.from(j['workflow'] as Map),

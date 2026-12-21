@@ -14,6 +14,87 @@ BillGroup fixture() => BillGroup(
   ],
 );
 void main() {
+  test(
+    'No-fund full-group bills accumulate, offset and subtract confirmed payments',
+    () {
+      final g = BillGroup(
+        id: 'no-fund',
+        name: 'Ăn trưa',
+        treasurer: 'me',
+        members: fixture().members,
+        fundEnabled: false,
+      );
+      void meal(String id, String payer, int amount) => g.addExpense(
+        id: id,
+        actor: 'me',
+        title: 'Bữa ăn',
+        amount: amount,
+        payer: payer,
+        participants: ['me', 'h1', 'h2'],
+      );
+      meal('a', 'h1', 300000);
+      meal('b', 'h1', 150000);
+      expect(g.entries.every((e) => !e.fundExpense), isTrue);
+      expect(
+        g.directTransfers.firstWhere((t) => t.from == 'me').amount,
+        150000,
+      );
+      meal('c', 'me', 60000);
+      expect(
+        g.directTransfers.firstWhere((t) => t.from == 'me').amount,
+        130000,
+      );
+      g.request(
+        id: 'pay',
+        kind: EntryKind.payment,
+        actor: 'me',
+        receiver: 'h1',
+        amount: 30000,
+      );
+      expect(
+        g.directTransfers.firstWhere((t) => t.from == 'me').amount,
+        130000,
+      );
+      g.review('pay', 'h1', accept: true);
+      expect(
+        g.directTransfers.firstWhere((t) => t.from == 'me').amount,
+        100000,
+      );
+      expect(g.balances.cash, 0);
+      expect(g.balances.liability, 0);
+      expect(() => meal('invalid', fundId, 100000), throwsA(isA<RuleError>()));
+      expect(
+        () => g.request(
+          id: 'deposit',
+          kind: EntryKind.deposit,
+          actor: 'me',
+          receiver: fundId,
+          amount: 1000,
+        ),
+        throwsA(isA<RuleError>()),
+      );
+      expect(
+        () => g.request(
+          id: 'refund',
+          kind: EntryKind.refund,
+          actor: 'me',
+          receiver: 'h1',
+          amount: 1000,
+        ),
+        throwsA(isA<RuleError>()),
+      );
+      final reopened = BillGroup.fromJson(
+        jsonDecode(jsonEncode(g.toJson())) as Map<String, dynamic>,
+      );
+      expect(reopened.fundEnabled, isFalse);
+      expect(
+        reopened.directTransfers.firstWhere((t) => t.from == 'me').amount,
+        100000,
+      );
+      final old = fixture().toJson()..remove('fundEnabled');
+      expect(BillGroup.fromJson(old).fundEnabled, isTrue);
+    },
+  );
   test('IDs can be created without platform-specific shift overflow', () {
     expect(newId(), isNotEmpty);
     expect(newId(), isNot(newId()));

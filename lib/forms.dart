@@ -171,7 +171,7 @@ class _ExpensePageState extends State<ExpensePage> {
   final amount = TextEditingController();
   final id = newId();
   late Set<String> selected;
-  String payer = fundId;
+  late String payer;
   String? evidence, error;
   bool busy = false;
   bool reading = false, picking = false;
@@ -180,10 +180,12 @@ class _ExpensePageState extends State<ExpensePage> {
   ReceiptAmounts? scanned;
   String? scanMessage;
   bool get all => selected.length == widget.group.members.length;
+  bool get useFund => widget.group.fundEnabled && all;
   @override
   void initState() {
     super.initState();
     selected = widget.group.members.map((m) => m.id).toSet();
+    payer = widget.group.fundEnabled ? fundId : widget.actor;
     evidence = widget.recoveredEvidence;
     if (evidence != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -370,7 +372,7 @@ class _ExpensePageState extends State<ExpensePage> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        all
+                        useFund
                             ? '${money(value)} · Đủ ${ordered.length} người\nQuỹ chịu chi phí theo quy ước nhóm.'
                             : '${money(value)} · ${ordered.length} người tham gia\n${money(shares.values.first)} / người${value % ordered.length != 0 ? ' (có phân bổ tiền lẻ)' : ''}',
                       ),
@@ -433,7 +435,7 @@ class _ExpensePageState extends State<ExpensePage> {
                         selected = all
                             ? {}
                             : widget.group.members.map((m) => m.id).toSet();
-                        if (!all && payer == fundId) payer = widget.actor;
+                        if (!useFund && payer == fundId) payer = widget.actor;
                       }),
                       child: Text(all ? 'Bỏ chọn' : 'Chọn tất cả'),
                     ),
@@ -449,7 +451,9 @@ class _ExpensePageState extends State<ExpensePage> {
                           selected: selected.contains(m.id),
                           onSelected: (yes) => setState(() {
                             yes ? selected.add(m.id) : selected.remove(m.id);
-                            if (!all && payer == fundId) payer = widget.actor;
+                            if (!useFund && payer == fundId) {
+                              payer = widget.actor;
+                            }
                           }),
                         ),
                       )
@@ -457,17 +461,17 @@ class _ExpensePageState extends State<ExpensePage> {
                 ),
                 const SizedBox(height: 16),
                 Card(
-                  color: all
+                  color: useFund
                       ? const Color(0xffe3f3ec)
                       : const Color(0xfffff1d9),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      all
+                      useFund
                           ? payer == fundId
                                 ? 'Đủ nhóm • Chi trực tiếp từ quỹ\nKhả dụng: ${money(widget.group.balances.available)}'
                                 : 'Đủ nhóm • ${widget.group.memberName(payer)} ứng trước\nQuỹ ghi khoản cần hoàn, kể cả khi chưa đủ tiền.'
-                          : 'Đi một phần nhóm • Chia tiền cá nhân\nKhông sử dụng quỹ chung.',
+                          : 'Chia đều cho người tham gia\nKhoản chưa trả được cộng dồn trong nhóm.',
                     ),
                   ),
                 ),
@@ -480,7 +484,7 @@ class _ExpensePageState extends State<ExpensePage> {
                   ),
                   isExpanded: true,
                   items: [
-                    if (all)
+                    if (useFund)
                       const DropdownMenuItem(
                         value: fundId,
                         child: Text('Quỹ chung'),
@@ -494,14 +498,14 @@ class _ExpensePageState extends State<ExpensePage> {
                   ],
                   onChanged: (v) => setState(() => payer = v!),
                 ),
-                if (all && payer != fundId)
+                if (useFund && payer != fundId)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),
                     child: Text(
                       'Ghi quỹ cần hoàn cho người ứng. Chỉ giảm tiền quỹ thực có khi hoàn tiền được xác nhận.',
                     ),
                   ),
-                if (all &&
+                if (useFund &&
                     payer == fundId &&
                     widget.actor != widget.group.treasurer)
                   const Padding(
@@ -511,7 +515,7 @@ class _ExpensePageState extends State<ExpensePage> {
                 if (shares.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
-                    all
+                    useFund
                         ? 'Chi phí tương đương mỗi người (không ghi nợ)'
                         : 'Phần tiền mỗi người',
                     style: Theme.of(context).textTheme.titleMedium,
@@ -687,6 +691,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final name = TextEditingController(),
       people = TextEditingController(text: 'Bạn\nHuy\nBình');
   String? error;
+  bool fundEnabled = false;
   @override
   void dispose() {
     name.dispose();
@@ -714,6 +719,13 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
             helperText:
                 'Người đầu tiên là bạn và quản lý nhóm mẫu. Tên có thể trùng.',
           ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Dùng quỹ chung'),
+          subtitle: const Text('Bật nếu nhóm góp tiền vào quỹ để chi chung.'),
+          value: fundEnabled,
+          onChanged: (value) => setState(() => fundEnabled = value),
         ),
         if (error != null)
           Text(error!, style: const TextStyle(color: Colors.red)),
@@ -743,6 +755,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                   id: newId(),
                   name: name.text.trim(),
                   treasurer: members.first.id,
+                  fundEnabled: fundEnabled,
                   members: members,
                 ),
               );

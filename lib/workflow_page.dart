@@ -120,11 +120,12 @@ class _WorkflowPageState extends State<WorkflowPage> {
                     (p) => ExpansionTile(
                       title: Text('Kỳ ${p['number']} · ${p['closedAt']}'),
                       children: [
-                        ListTile(
-                          title: Text(
-                            'Quỹ khả dụng ${money(p['available'] as int)}',
+                        if (g.fundEnabled)
+                          ListTile(
+                            title: Text(
+                              'Quỹ khả dụng ${money(p['available'] as int)}',
+                            ),
                           ),
-                        ),
                         ...(p['balances'] as Map).entries.map(
                           (e) => ListTile(
                             title: Text(g.memberName(e.key as String)),

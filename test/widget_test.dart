@@ -6,7 +6,7 @@ import 'package:sharebill_antruc/repository.dart';
 import 'package:sharebill_antruc/demo.dart';
 
 void main() {
-  testWidgets('Mobile home opens debt and member invitation screens', (
+  testWidgets('Group shows each member balance and fund only when enabled', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -31,11 +31,15 @@ void main() {
     expect(find.text('Chuyện tiền của nhóm'), findsOneWidget);
     expect(find.text('Tổng nợ'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('Công nợ').last);
-    await tester.tap(find.text('Công nợ').last);
+    expect(find.text('Công nợ'), findsNothing);
+    final ownRow = find.byType(ExpansionTile).first;
+    await tester.ensureVisible(ownRow);
+    await tester.tap(find.descendant(of: ownRow, matching: find.text('Bạn')));
     await tester.pumpAndSettle();
-    expect(find.text('Nợ ai · Ai nợ mình'), findsOneWidget);
-    await tester.tap(find.text('Vì sao có số tiền này?'));
+    expect(find.text('Trả cho Bình'), findsOneWidget);
+    expect(find.text('Thu từ Huy'), findsOneWidget);
+    await tester.ensureVisible(find.text('Vì sao có số tiền này?').first);
+    await tester.tap(find.text('Vì sao có số tiền này?').first);
     await tester.pumpAndSettle();
     expect(find.text('Số dư ròng đã ghi nhận'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -49,12 +53,20 @@ void main() {
     await tester.tap(office);
     await tester.pumpAndSettle();
     expect(find.text('Ăn trưa văn phòng'), findsOneWidget);
+    expect(find.text('Quỹ'), findsNothing);
+    expect(find.text('Quỹ chung khả dụng'), findsNothing);
+    expect(find.text('Còn phải trả'), findsWidgets);
+    expect(find.text('Cần thu'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Tổng quan').last);
     await tester.tap(find.text('Tổng quan').last);
     await tester.pumpAndSettle();
     final members = find.textContaining('Cả nhóm ·');
-    await tester.ensureVisible(members);
+    await tester.scrollUntilVisible(
+      members,
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(members);
     await tester.pumpAndSettle();
     expect(find.text('Thành viên & lời mời'), findsOneWidget);
@@ -100,6 +112,8 @@ void main() {
       expect(saved.single.name, 'Hội ăn trưa');
       expect(saved.single.entries, isEmpty);
       expect(saved.single.balances.cash, 0);
+      expect(saved.single.fundEnabled, isFalse);
+      expect(find.text('Quỹ'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(ShareBillApp(repository: repo));
       await tester.pumpAndSettle();
