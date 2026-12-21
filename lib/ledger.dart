@@ -219,7 +219,7 @@ class Balances {
 }
 
 class BillGroup {
-  final String id, name, treasurer;
+  final String id, name, treasurer, creator;
   final bool fundEnabled;
   final List<Member> members;
   final List<Entry> entries;
@@ -230,6 +230,7 @@ class BillGroup {
     required this.id,
     required this.name,
     required this.treasurer,
+    String? creator,
     this.fundEnabled = true,
     required List<Member> members,
     List<Entry> entries = const [],
@@ -238,7 +239,8 @@ class BillGroup {
     List<Map<String, dynamic>> joinRequests = const [],
     List<Map<String, dynamic>> membershipAudit = const [],
     Map<String, dynamic>? workflow,
-  }) : members = List.of(members),
+  }) : creator = creator ?? treasurer,
+       members = List.of(members),
        entries = List.of(entries),
        messages = List.of(messages),
        invitations = List.of(invitations),
@@ -286,6 +288,7 @@ class BillGroup {
       'Một tài khoản chỉ có một hồ sơ trong nhóm.',
     );
     require(members.any((m) => m.id == treasurer), 'Thủ quỹ phải thuộc nhóm.');
+    require(hasMember(this.creator), 'Người tạo phải thuộc nhóm.');
   }
   String memberName(String id) =>
       id == fundId ? 'Quỹ chung' : members.firstWhere((m) => m.id == id).name;
@@ -588,6 +591,7 @@ class BillGroup {
     'joinRequests': joinRequests,
     'membershipAudit': membershipAudit,
     'treasurer': treasurer,
+    'creator': creator,
     'fundEnabled': fundEnabled,
     'members': members.map((m) => m.toJson()).toList(),
     'entries': entries.map((e) => e.toJson()).toList(),
@@ -599,6 +603,8 @@ class BillGroup {
       id: j['id'] as String,
       name: j['name'] as String,
       treasurer: j['treasurer'] as String,
+      // Existing groups were created by their manager.
+      creator: j['creator'] as String?,
       // Older groups used the fund rule for every full-group bill.
       fundEnabled: j['fundEnabled'] as bool? ?? true,
       workflow: j['workflow'] == null

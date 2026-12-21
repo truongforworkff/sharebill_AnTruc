@@ -58,7 +58,7 @@ Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, 
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 41 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã chạy 42 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
 
 ### Chat nhóm (17/12/2026)
 
@@ -107,3 +107,5 @@ Mở nhóm là thấy tổng cộng dồn còn phải trả/cần thu của mọ
 ### Chia bill theo số tiền từng người (21/12/2026)
 
 Trong nhóm, nút **Thêm bill** nằm ngay dưới các mục nội dung. Nhập tổng → chọn người → chọn **Chia đều** hoặc **Nhập tiền từng người**. Ví dụ nước 135.000đ: Bạn 30.000đ, Huy 45.000đ, Bình 60.000đ. Tổng chưa khớp sẽ không lưu; số tiền đã nhập vẫn được giữ. Phần chia lưu cùng bill, dùng nhất quán cho công nợ cộng dồn, lịch sử, bảng kê, khách xem và thanh toán. Nhóm có quỹ/đủ người vẫn áp dụng quy tắc quỹ. OCR chỉ đọc tổng, chưa tự tách món hoặc biết ai gọi món. Chưa build APK/iOS mới cho thay đổi này.
+
+Người tạo nhóm là người trả trước mặc định cho khoản chia cá nhân, kể cả khi thành viên khác nhập bill. Có thể đổi từng bill. Nhiều buổi cộng dồn thành số phải thu từ từng người; trả đủ hiện **0Đ**, trả một phần chỉ trừ sau xác nhận. Nhóm có quỹ vẫn giữ quy tắc quỹ.

@@ -15,6 +15,88 @@ BillGroup fixture() => BillGroup(
 );
 void main() {
   test(
+    'Creator collects repeated meals and preserves identity across storage',
+    () {
+      final g = BillGroup(
+        id: 'shared-meals',
+        name: 'Ăn chung',
+        creator: 'm0',
+        treasurer: 'm5',
+        fundEnabled: false,
+        members: List.generate(6, (i) => Member('m$i', 'Người $i')),
+      );
+      for (final (id, amount) in [('lunch', 600000), ('dinner', 300000)]) {
+        g.addExpense(
+          id: id,
+          actor: 'm2',
+          title: id,
+          amount: amount,
+          payer: g.creator,
+          participants: g.members.map((m) => m.id).toList(),
+        );
+      }
+      expect(g.directTransfers.length, 5);
+      expect(
+        g.directTransfers.every((t) => t.to == 'm0' && t.amount == 150000),
+        isTrue,
+      );
+      expect(g.balances.personal['m0'], 750000);
+      final saved = BillGroup.fromJson(
+        jsonDecode(jsonEncode(g.toJson())) as Map<String, dynamic>,
+      );
+      expect(saved.creator, 'm0');
+      expect(saved.treasurer, 'm5');
+      saved.request(
+        id: 'part',
+        kind: EntryKind.payment,
+        actor: 'm1',
+        receiver: 'm0',
+        amount: 50000,
+      );
+      expect(saved.balances.personal['m0'], 750000);
+      saved.review('part', 'm0', accept: true);
+      expect(
+        saved.directTransfers.firstWhere((t) => t.from == 'm1').amount,
+        100000,
+      );
+      expect(saved.balances.personal['m0'], 700000);
+      saved.request(
+        id: 'full',
+        kind: EntryKind.payment,
+        actor: 'm2',
+        receiver: 'm0',
+        amount: 150000,
+      );
+      saved.review('full', 'm0', accept: true);
+      expect(saved.balances.personal['m2'], 0);
+      expect(saved.directTransfers.any((t) => t.from == 'm2'), isFalse);
+      saved.addExpense(
+        id: 'other',
+        actor: 'm2',
+        title: 'Người khác ứng',
+        amount: 600000,
+        payer: 'm3',
+        participants: saved.members.map((m) => m.id).toList(),
+      );
+      expect(
+        saved.directTransfers.firstWhere((t) => t.from == 'm3').amount,
+        50000,
+      );
+      expect(
+        saved.directTransfers
+            .where((t) => t.to == 'm3')
+            .fold<int>(0, (s, t) => s + t.amount),
+        400000,
+      );
+      final legacy = g.toJson()..remove('creator');
+      expect(BillGroup.fromJson(legacy).creator, 'm5');
+      expect(
+        () => BillGroup.fromJson({...legacy, 'creator': 'missing'}),
+        throwsA(isA<RuleError>()),
+      );
+    },
+  );
+  test(
     'Custom shares persist and drive balances, statements, offsets and payments',
     () {
       final g = BillGroup(

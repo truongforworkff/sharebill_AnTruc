@@ -93,6 +93,7 @@ body[data-view=home] .fund-card .card-bottom button{color:#0066cc;background:#ee
 .member-amounts small{font-size:12px;color:#6c6c70}
 .member-amounts b{font-size:15px;font-weight:600;white-space:nowrap}
 .member-amounts .receivable{color:#0066cc}
+.member-amounts .zero-balance{color:#6c6c70;font-weight:500}
 .balance-chevron{color:#8e8e93;font-size:22px;line-height:1;transition:transform .2s ease}
 .member-balance[open] .balance-chevron{transform:rotate(90deg)}
 .member-balance-detail{padding:0 16px 12px;border-top:1px solid var(--line)}

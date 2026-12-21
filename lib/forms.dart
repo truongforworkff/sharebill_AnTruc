@@ -191,7 +191,7 @@ class _ExpensePageState extends State<ExpensePage> {
   void initState() {
     super.initState();
     selected = widget.group.members.map((m) => m.id).toSet();
-    payer = widget.group.fundEnabled ? fundId : widget.actor;
+    payer = widget.group.fundEnabled ? fundId : widget.group.creator;
     for (final member in widget.group.members) {
       shareControllers[member.id] = TextEditingController();
     }
@@ -474,7 +474,9 @@ class _ExpensePageState extends State<ExpensePage> {
                         selected = all
                             ? {}
                             : widget.group.members.map((m) => m.id).toSet();
-                        if (!useFund && payer == fundId) payer = widget.actor;
+                        if (!useFund && payer == fundId) {
+                          payer = widget.group.creator;
+                        }
                       }),
                       child: Text(all ? 'Bỏ chọn' : 'Chọn tất cả'),
                     ),
@@ -491,7 +493,7 @@ class _ExpensePageState extends State<ExpensePage> {
                           onSelected: (yes) => setState(() {
                             yes ? selected.add(m.id) : selected.remove(m.id);
                             if (!useFund && payer == fundId) {
-                              payer = widget.actor;
+                              payer = widget.group.creator;
                             }
                           }),
                         ),
@@ -547,7 +549,7 @@ class _ExpensePageState extends State<ExpensePage> {
                           ? payer == fundId
                                 ? 'Đủ nhóm • Chi trực tiếp từ quỹ\nKhả dụng: ${money(widget.group.balances.available)}'
                                 : 'Đủ nhóm • ${widget.group.memberName(payer)} ứng trước\nQuỹ ghi khoản cần hoàn, kể cả khi chưa đủ tiền.'
-                          : '${manualSplit ? 'Chia theo số tiền đã nhập' : 'Chia đều cho người tham gia'}\nKhoản chưa trả được cộng dồn trong nhóm.',
+                          : '${manualSplit ? 'Chia theo số tiền đã nhập' : 'Chia đều cho người tham gia'}\nMỗi người trả phần của mình cho ${widget.group.memberName(payer)}; khoản chưa trả cộng dồn qua các bill.',
                     ),
                   ),
                 ),
@@ -831,6 +833,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                   id: newId(),
                   name: name.text.trim(),
                   treasurer: members.first.id,
+                  creator: members.first.id,
                   fundEnabled: fundEnabled,
                   members: members,
                 ),

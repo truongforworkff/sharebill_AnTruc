@@ -484,7 +484,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             if (owe == 0 && receive == 0)
                               const Text(
-                                'Đã cân bằng',
+                                '0Đ',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Color(0xff6c6c70),
@@ -500,7 +500,7 @@ class _HomePageState extends State<HomePage> {
                       (t) => t.from == member.id || t.to == member.id,
                     ))
                       const ListTile(
-                        title: Text('Đã cân bằng'),
+                        title: Text('0Đ'),
                         subtitle: Text('Không còn khoản phải trả hay cần thu.'),
                       ),
                     for (final t in transfers.where(

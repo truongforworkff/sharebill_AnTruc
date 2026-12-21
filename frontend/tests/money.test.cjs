@@ -65,3 +65,19 @@ console.log('Passed: cross-group person identity, distinct namesakes, both total
  assert.deepEqual(Money.split(5,[0,1,2]),[{id:0,amount:2},{id:1,amount:2},{id:2,amount:1}]);
  console.log('Passed: exact custom amounts, equal fallback, confirmed partial payment/offset, persistence and invalid allocation rejection.');
 }
+
+{
+ const meals=[600000,300000].map((amount,id)=>({id,amount,ids:[0,1,2,3,4,5],payer:0,source:'personal'}));
+ const payments=[{from:1,to:0,amount:50000,status:'pending'}];
+ assert.equal(personalDebts(meals,payments,6,0).receive,750000);
+ for(let id=1;id<6;id++)assert.deepEqual(personalDebts(meals,payments,6,id).owed,[{from:id,to:0,amount:150000}]);
+ payments[0].status='confirmed';
+ assert.equal(personalDebts(meals,payments,6,1).owe,100000);
+ assert.equal(personalDebts(meals,payments,6,0).receive,700000);
+ payments.push({from:2,to:0,amount:150000,status:'confirmed'});
+ assert.equal(personalDebts(meals,payments,6,2).owe,0);
+ meals.push({amount:600000,ids:[0,1,2,3,4,5],payer:3,source:'personal'});
+ assert.equal(personalDebts(meals,payments,6,3).owe,50000);
+ assert.equal(personalDebts(meals,payments,6,3).receive,400000);
+ console.log('Passed: one payer across meals collects each remaining share; another payer keeps their own receivables.');
+}

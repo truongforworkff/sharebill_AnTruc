@@ -14,7 +14,8 @@ void main() {
       final group = BillGroup(
         id: 'drinks',
         name: 'Nước uống',
-        treasurer: 'me',
+        treasurer: 'b',
+        creator: 'me',
         fundEnabled: false,
         members: const [
           Member('me', 'Bạn'),
@@ -26,7 +27,7 @@ void main() {
         MaterialApp(
           home: ExpensePage(
             group: group,
-            actor: 'me',
+            actor: 'h',
             save: (change) async => change(group),
           ),
         ),
@@ -39,9 +40,9 @@ void main() {
             delta,
             scrollable: find.byType(Scrollable).first,
           );
-        } else {
-          await tester.ensureVisible(target);
         }
+        await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+        await tester.pumpAndSettle();
       }
 
       final amount = find.widgetWithText(TextField, 'Số tiền (VND)');
@@ -51,6 +52,7 @@ void main() {
       await reveal(mode);
       await tester.tap(mode);
       await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(mode).selected, isTrue);
       final title = find.widgetWithText(TextField, 'Ăn gì, chơi ở đâu?');
       await reveal(title);
       await tester.enterText(title, 'Trà sữa');
@@ -82,13 +84,17 @@ void main() {
       await reveal(equal, -250);
       await tester.tap(equal);
       await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(equal).selected, isTrue);
       await tester.tap(mode);
       await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(mode).selected, isTrue);
       await reveal(last);
       expect(tester.widget<TextField>(last).controller!.text, '60000');
       await reveal(save);
       await tester.tap(save);
       await tester.pumpAndSettle();
+      expect(group.entries.single.actor, 'h');
+      expect(group.entries.single.payer, 'me');
       expect(group.entries.single.shares, {
         'me': 30000,
         'h': 45000,

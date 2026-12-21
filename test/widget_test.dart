@@ -108,6 +108,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hội ăn trưa'), findsOneWidget);
       expect(find.text('Thêm bill'), findsOneWidget);
+      expect(find.text('0Đ'), findsWidgets);
+      expect(find.text('Đã cân bằng'), findsNothing);
       expect(find.text('Chuyện tiền của nhóm'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Nhóm'));

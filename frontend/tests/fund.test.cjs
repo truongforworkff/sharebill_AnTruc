@@ -85,6 +85,16 @@ vm.runInContext(`
   assert.equal(draft.shares[1].amount,45000);
   form.splitMode.value='equal';draft=null;submit();
   assert.equal(draft.shares,null);
+  const active=groups.find(g=>g.id===activeGroupId);
+  active.access={members:names.map((name,i)=>({id:active.id+':member:'+i,name}))};
+  active.creatorId=active.access.members[1].id;
+  form.addEventListener=()=>{};
+  assert.equal(defaultPayer(),1);
+  addBill();
+  assert.ok($('#sheet-content').innerHTML.includes('<option value="1" selected>Bình</option>'));
+  form.payer.value='2';submit();
+  assert.equal(draft.payer,2);
+
 
 `, context);
 console.log('Passed: personal advances with empty fund, direct cash guard, refund cash guard and duplicate protection.');

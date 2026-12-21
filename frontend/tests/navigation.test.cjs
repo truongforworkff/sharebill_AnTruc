@@ -49,6 +49,8 @@ vm.runInContext(`
   assert.equal(fundEnabled,false);
   assert.doesNotMatch($('#main').innerHTML,/fund-card|data-action="fund"|>Công nợ</);
   assert.equal(created.access.leaderId,created.access.members[0].id);
+  assert.equal(created.creatorId,created.access.members[0].id);
+  assert.equal(defaultPayer(),0);
   assert.notEqual(created.memberIds[1],created.memberIds[2]);
   assert.match($('#main').innerHTML,/group-tabs/);
   bills.push({id:1,title:'Bữa đầu tiên',amount:300000,payer:0,ids:[0,1],source:'personal'});
@@ -70,7 +72,7 @@ vm.runInContext(`
   assert.match(home(),/Thu từ Huy/);
   bills.push({id:2,title:'Huy ứng lại',amount:40000,payer:1,ids:[0],source:'personal'});
   assert.ok(home().includes('<span class="orange"><small>Trả</small> <b>60.000 ₫'));
-  assert.match(home(),/Đã cân bằng/);
+  assert.match(home(),/0Đ/);
   actions.debts();
   assert.match($('#sheet-content').innerHTML,/Thanh toán của bạn/);
   assert.equal(page,'home');
