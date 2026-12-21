@@ -104,3 +104,6 @@ Chưa có máy chủ đồng bộ, thông báo đẩy, tệp đính kèm hoặc 
 TIỀN TỪNG NGƯỜI & QUỸ TÙY CHỌN (0.8)
 Mở nhóm → thấy Còn phải trả / Cần thu cộng dồn của từng thành viên. Chạm tên để xem trả cho ai, thu từ ai. Thanh toán của bạn mở ngay trong nhóm; bỏ tab Công nợ riêng.
 Nhóm Ăn trưa văn phòng không dùng quỹ. Khi tạo nhóm, bật Dùng quỹ chung nếu cần; quỹ 0đ vẫn hiện nếu đã bật. Nhóm không quỹ chia cá nhân cả khi đủ người.
+
+CHIA ĐỀU / NHẬP TIỀN TỪNG NGƯỜI (0.9)
+Trong nhóm → Thêm bill ở phía trên → nhập tổng, chọn người và Cách chia. Nhập tay phù hợp bill nước giá khác nhau; tổng phần chia phải khớp bill. Xem trước rồi xác nhận để cộng vào sổ.

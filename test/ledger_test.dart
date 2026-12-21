@@ -15,6 +15,116 @@ BillGroup fixture() => BillGroup(
 );
 void main() {
   test(
+    'Custom shares persist and drive balances, statements, offsets and payments',
+    () {
+      final g = BillGroup(
+        id: 'custom',
+        name: 'Nước uống',
+        treasurer: 'me',
+        members: fixture().members,
+        fundEnabled: false,
+      );
+      final custom = {'me': 30000, 'h1': 45000, 'h2': 60000};
+      g.addExpense(
+        id: 'a',
+        actor: 'me',
+        title: 'Trà sữa',
+        amount: 135000,
+        payer: 'me',
+        participants: ['me', 'h1', 'h2'],
+        customShares: custom,
+      );
+      custom['h1'] = 1;
+      expect(g.entries.single.shares, {'me': 30000, 'h1': 45000, 'h2': 60000});
+      expect(g.balances.personal, {'me': 105000, 'h1': -45000, 'h2': -60000});
+      expect(g.statement('h1').single.delta, -45000);
+      final copy = BillGroup.fromJson(
+        jsonDecode(jsonEncode(g.toJson())) as Map<String, dynamic>,
+      );
+      expect(copy.entries.single.customShares, g.entries.single.customShares);
+      copy.request(
+        id: 'pay',
+        kind: EntryKind.payment,
+        actor: 'h1',
+        receiver: 'me',
+        amount: 15000,
+      );
+      expect(
+        copy.directTransfers.firstWhere((t) => t.from == 'h1').amount,
+        45000,
+      );
+      copy.review('pay', 'me', accept: true);
+      expect(
+        copy.directTransfers.firstWhere((t) => t.from == 'h1').amount,
+        30000,
+      );
+      copy.addExpense(
+        id: 'opposite',
+        actor: 'h1',
+        title: 'Trả hộ',
+        amount: 10000,
+        payer: 'h1',
+        participants: ['me'],
+      );
+      expect(
+        copy.directTransfers.firstWhere((t) => t.from == 'h1').amount,
+        20000,
+      );
+      expect(copy.statement('h1').last.balance, -20000);
+      expect(allocateShares(1, ['a', 'b'], {'a': 0, 'b': 1}), {'a': 0, 'b': 1});
+      expect(allocateShares(5, ['a', 'b']), {'a': 3, 'b': 2});
+      for (final bad in <Map<String, int>>[
+        {},
+        {'me': 135000},
+        {'me': 30000, 'h1': 45000, 'h2': 60000, 'other': 0},
+        {'me': -1, 'h1': 45001, 'h2': 90000},
+        {'me': 30000, 'h1': 45000, 'h2': 50000},
+      ]) {
+        expect(
+          () => g.addExpense(
+            id: 'invalid',
+            actor: 'me',
+            title: 'Không hợp lệ',
+            amount: 135000,
+            payer: 'me',
+            participants: ['me', 'h1', 'h2'],
+            customShares: bad,
+          ),
+          throwsA(isA<RuleError>()),
+        );
+      }
+      expect(g.entries.length, 1);
+      final old = fixture().toJson();
+      expect(BillGroup.fromJson(old).entries, isEmpty);
+    },
+  );
+  test('Review retains custom distribution and full-group fund rule', () {
+    final g = fixture();
+    g.request(
+      id: 'deposit',
+      kind: EntryKind.deposit,
+      actor: 'me',
+      receiver: fundId,
+      amount: 200000,
+    );
+    g.review('deposit', 'me', accept: true);
+    g.addExpense(
+      id: 'fund-expense',
+      actor: 'h1',
+      title: 'Nước cả nhóm',
+      amount: 135000,
+      payer: fundId,
+      participants: ['me', 'h1', 'h2'],
+      customShares: {'me': 30000, 'h1': 45000, 'h2': 60000},
+    );
+    expect(g.entries.last.status, EntryStatus.pending);
+    g.review('fund-expense', 'me', accept: true);
+    expect(g.entries.last.shares['h1'], 45000);
+    expect(g.balances.cash, 65000);
+    expect(g.directTransfers, isEmpty);
+  });
+
+  test(
     'No-fund full-group bills accumulate, offset and subtract confirmed payments',
     () {
       final g = BillGroup(

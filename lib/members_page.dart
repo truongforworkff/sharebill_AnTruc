@@ -231,7 +231,7 @@ class _MembersPageState extends State<MembersPage> {
                     fit: BoxFit.contain,
                   ),
                 if (e.kind == EntryKind.expense)
-                  ...splitEqually(e.amount, e.participants).entries.map(
+                  ...e.shares.entries.map(
                     (s) => ListTile(
                       title: Text(g.memberName(s.key)),
                       trailing: Text(money(s.value)),

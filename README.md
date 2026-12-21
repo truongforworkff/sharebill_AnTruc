@@ -10,7 +10,7 @@
 - [Gói giao diện](Chung-Mobile-Prototype.zip)
 - [Hướng dẫn dùng bản mẫu](frontend/HUONG-DAN.txt)
 
-FRS hiện tại là 0.8: tiền cộng dồn từng người hiển thị ngay trong nhóm, quỹ tùy chọn theo nhóm; giữ chat riêng từ 0.7. Từ bản 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
+FRS hiện tại là 0.9, bổ sung chia đều/nhập tiền từng người; từ 0.8: tiền cộng dồn từng người hiển thị ngay trong nhóm, quỹ tùy chọn theo nhóm; giữ chat riêng từ 0.7. Từ bản 0.6: trang chủ là danh sách nhóm, nút Tạo nhóm ở giữa thanh điều hướng; giữ yêu cầu tự đọc ảnh và tính chia ngay của bản 0.5. Bản Word 0.4 là tài liệu lưu trữ trước thay đổi OCR. FRS 0.4 bổ sung hai luồng mời: link riêng gắn với hồ sơ thành viên cho xem nhóm không cần tài khoản; link chung cần trưởng nhóm duyệt vào hồ sơ cũ hoặc thêm thành viên mới. Đăng ký sau giữ nguyên hồ sơ và công nợ. Không ghép theo tên.
 
 ## Chạy giao diện
 
@@ -52,13 +52,13 @@ Build iOS cần macOS/Xcode và cấu hình signing của chủ dự án. Androi
 
 Hướng dẫn cài APK và chạy iPhone: [Build mobile](docs/BUILD-MOBILE.md).
 
-Bản Flutter có tạo/chuyển nhóm, nhập bill và ảnh, chia đều tiền nguyên VND, quỹ, khoản ứng/hoàn, trả nợ từng phần và xác nhận, hai tổng nợ/thu, tổng hợp theo người xuyên nhóm, lời mời/nhận hồ sơ/duyệt, chốt kỳ, biểu quyết tần suất kỳ, phản hồi và hộp thư nhắc tiền cục bộ. Menu đổi vai dùng để thử các bên trên một máy, không phải đăng nhập hay phân quyền vận hành.
+Bản Flutter có tạo/chuyển nhóm, nhập bill và ảnh, chia đều hoặc nhập phần tiền nguyên VND từng người, quỹ, khoản ứng/hoàn, trả nợ từng phần và xác nhận, hai tổng nợ/thu, tổng hợp theo người xuyên nhóm, lời mời/nhận hồ sơ/duyệt, chốt kỳ, biểu quyết tần suất kỳ, phản hồi và hộp thư nhắc tiền cục bộ. Menu đổi vai dùng để thử các bên trên một máy, không phải đăng nhập hay phân quyền vận hành.
 
 Chưa triển khai backend, mời thật qua Internet, xác thực ngân hàng, push notification, lựa chọn bù trừ toàn nhóm trong Flutter và sửa lịch sử giao dịch tùy ý. Đăng ký trong luồng mời là mô phỏng liên kết tài khoản; không dùng dữ liệu thật. Quy tắc bắt buộc còn lại được giữ trong FRS, không được coi là đã hoàn thành chỉ vì có giao diện.
 
 ### Kiểm chứng bản Flutter
 
-Đã chạy 38 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
+Đã chạy 41 test logic, đọc tiền từ ảnh, lưu trữ và màn hình mobile 390×844; Dart analyzer không có lỗi/cảnh báo. Build web release thành công. Môi trường kiểm tra: Flutter 3.47.9, Dart 3.13.7. Đã build thành công APK Android 0.3.0 release cho ARM32, ARM64 và x86_64; đã xác minh chữ ký, toàn vẹn ZIP và căn chỉnh ZIP 16 KB. APK dùng khóa debug để cài thử. Chưa kiểm thử trên điện thoại thật; iOS chưa build vì môi trường hiện tại là Linux, không có Xcode.
 
 ### Chat nhóm (17/12/2026)
 
@@ -103,3 +103,7 @@ Sửa quỹ thiếu: chọn một thành viên trả trước vẫn lưu đượ
 ### Tiền từng người và quỹ tùy chọn (21/12/2026)
 
 Mở nhóm là thấy tổng cộng dồn còn phải trả/cần thu của mọi thành viên. Hai chiều giữ riêng sau đối trừ từng cặp, chỉ trừ thanh toán đã xác nhận; chạm tên xem người nhận/người cần trả. Nhóm Ăn trưa văn phòng minh họa không dùng quỹ. Tạo nhóm có lựa chọn Dùng quỹ chung; Flutter lưu lựa chọn, nhóm cũ thiếu trường cấu hình giữ quy tắc quỹ cũ. Thay đổi này chưa có trong APK/iOS đã phát hành.
+
+### Chia bill theo số tiền từng người (21/12/2026)
+
+Trong nhóm, nút **Thêm bill** nằm ngay dưới các mục nội dung. Nhập tổng → chọn người → chọn **Chia đều** hoặc **Nhập tiền từng người**. Ví dụ nước 135.000đ: Bạn 30.000đ, Huy 45.000đ, Bình 60.000đ. Tổng chưa khớp sẽ không lưu; số tiền đã nhập vẫn được giữ. Phần chia lưu cùng bill, dùng nhất quán cho công nợ cộng dồn, lịch sử, bảng kê, khách xem và thanh toán. Nhóm có quỹ/đủ người vẫn áp dụng quy tắc quỹ. OCR chỉ đọc tổng, chưa tự tách món hoặc biết ai gọi món. Chưa build APK/iOS mới cho thay đổi này.

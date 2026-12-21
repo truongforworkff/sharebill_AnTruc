@@ -44,3 +44,24 @@ assert.equal(contactDebts(shared,'me').find(c=>c.id==='huy').owe,120000);
 shared[1].state.payments[0].status='confirmed';huy=contactDebts(shared,'me').find(c=>c.id==='huy');assert.equal(huy.owe,100000);assert.equal(huy.receive,130000);
 assert.deepEqual(contactDebts(shared,'unknown'),[]);
 console.log('Passed: cross-group person identity, distinct namesakes, both totals, pending/confirmed payments, no ledger mutation.');
+
+{
+ const Money=require('../money.js');
+ const shares=[{id:0,amount:30000},{id:1,amount:45000},{id:2,amount:60000}];
+ const bill={id:100,amount:135000,ids:[0,1,2],payer:0,source:'personal',shares};
+ assert.deepEqual(Money.balances([bill],[],3),[105000,-45000,-60000]);
+ assert.deepEqual(Money.explanation([bill],[],1).map(r=>r.share),[45000]);
+ const payments=[{from:1,to:0,amount:15000,status:'pending'}];
+ assert.equal(Money.personalDebts([bill],payments,3,1).owe,45000);
+ payments[0].status='confirmed';
+ assert.equal(Money.personalDebts([bill],payments,3,1).owe,30000);
+ assert.equal(Money.personalDebts(JSON.parse(JSON.stringify([bill])),payments,3,2).owe,60000);
+ const opposite={id:101,amount:10000,ids:[0],payer:1,source:'personal'};
+ assert.equal(Money.personalDebts([bill,opposite],payments,3,1).owe,20000);
+ assert.deepEqual(Money.split(1,[0,1],[{id:0,amount:0},{id:1,amount:1}]),[{id:0,amount:0},{id:1,amount:1}]);
+ for(const bad of [[],shares.slice(0,2),[...shares,{id:3,amount:0}],shares.map(s=>({...s,amount:1})),[{id:0,amount:30000},{id:0,amount:45000},{id:2,amount:60000}],shares.map(s=>({...s,amount:s.id===0?-1:s.amount})),shares.map(s=>({...s,amount:s.id===0?NaN:s.amount})),shares.map(s=>({...s,amount:s.id===0?30000.5:s.amount}))]){
+  assert.throws(()=>Money.split(135000,[0,1,2],bad));
+ }
+ assert.deepEqual(Money.split(5,[0,1,2]),[{id:0,amount:2},{id:1,amount:2},{id:2,amount:1}]);
+ console.log('Passed: exact custom amounts, equal fallback, confirmed partial payment/offset, persistence and invalid allocation rejection.');
+}

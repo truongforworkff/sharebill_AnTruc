@@ -20,7 +20,7 @@ extension DebtReports on BillGroup {
     for (final e in active) {
       var delta = 0;
       if (e.kind == EntryKind.expense && !e.fundExpense) {
-        for (final share in splitEqually(e.amount, e.participants).entries) {
+        for (final share in e.shares.entries) {
           if (share.key == e.payer) continue;
           if (member == e.payer &&
               (counterparty == null || share.key == counterparty)) {

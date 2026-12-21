@@ -48,6 +48,9 @@ class Entry {
   final EntryStatus status;
   final List<String> participants;
   final bool fundExpense;
+  final Map<String, int>? customShares;
+  Map<String, int> get shares =>
+      allocateShares(amount, participants, customShares);
   final String? evidence, reviewedBy, reviewedAt, reason, reverses;
   final String? occurredOn;
   final String note;
@@ -71,7 +74,12 @@ class Entry {
     this.reverses,
     this.occurredOn,
     this.note = '',
-  });
+    Map<String, int>? customShares,
+  }) : customShares = customShares == null
+           ? null
+           : Map.unmodifiable(
+               allocateShares(amount, participants, customShares),
+             );
 
   Entry reviewed(EntryStatus status, String actor, String? reason) => Entry(
     id: id,
@@ -84,6 +92,7 @@ class Entry {
     createdAt: createdAt,
     status: status,
     participants: participants,
+    customShares: customShares,
     fundExpense: fundExpense,
     evidence: evidence,
     reviewedBy: actor,
@@ -105,6 +114,7 @@ class Entry {
     'createdAt': createdAt,
     'status': status.name,
     'participants': participants,
+    'customShares': customShares,
     'fundExpense': fundExpense,
     'evidence': evidence,
     'reviewedBy': reviewedBy,
@@ -125,6 +135,9 @@ class Entry {
     createdAt: j['createdAt'] as String,
     status: EntryStatus.values.byName(j['status'] as String),
     participants: List<String>.from(j['participants'] as List),
+    customShares: j['customShares'] == null
+        ? null
+        : Map<String, int>.from(j['customShares'] as Map),
     fundExpense: j['fundExpense'] as bool,
     evidence: j['evidence'] as String?,
     reviewedBy: j['reviewedBy'] as String?,
@@ -149,6 +162,26 @@ Map<String, int> splitEqually(int amount, List<String> ids) {
     for (var i = 0; i < ids.length; i++)
       ids[i]: amount ~/ ids.length + (i < amount % ids.length ? 1 : 0),
   };
+}
+
+Map<String, int> allocateShares(
+  int amount,
+  List<String> ids, [
+  Map<String, int>? custom,
+]) {
+  final equal = splitEqually(amount, ids);
+  if (custom == null) return equal;
+  require(
+    custom.length == ids.length &&
+        ids.every(custom.containsKey) &&
+        custom.values.every((n) => n >= 0 && n <= maxAmount),
+    'Nhập số tiền nguyên không âm cho đúng từng người tham gia.',
+  );
+  require(
+    custom.values.fold<int>(0, (s, n) => s + n) == amount,
+    'Tổng phần chia phải bằng tổng tiền bill.',
+  );
+  return {for (final id in ids) id: custom[id]!};
 }
 
 class Transfer {
@@ -278,10 +311,7 @@ class BillGroup {
             }
           } else {
             b.personal[e.payer] = b.personal[e.payer]! + e.amount;
-            for (final share in splitEqually(
-              e.amount,
-              e.participants,
-            ).entries) {
+            for (final share in e.shares.entries) {
               b.personal[share.key] = b.personal[share.key]! - share.value;
             }
           }
@@ -311,7 +341,7 @@ class BillGroup {
 
     for (final e in active) {
       if (e.kind == EntryKind.expense && !e.fundExpense) {
-        for (final share in splitEqually(e.amount, e.participants).entries) {
+        for (final share in e.shares.entries) {
           add(share.key, e.payer, share.value);
         }
       } else if (e.kind == EntryKind.payment) {
@@ -377,6 +407,7 @@ class BillGroup {
     required int amount,
     required String payer,
     required List<String> participants,
+    Map<String, int>? customShares,
     String? evidence,
     String? occurredOn,
     String note = '',
@@ -421,6 +452,7 @@ class BillGroup {
       amount: amount,
       createdAt: DateTime.now().toIso8601String(),
       participants: ordered,
+      customShares: customShares,
       fundExpense: useFund,
       occurredOn: occurredOn,
       note: note.trim(),

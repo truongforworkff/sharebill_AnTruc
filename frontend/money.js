@@ -1,11 +1,17 @@
 (function (root) {
-  function split(amount, ids) {
+  function split(amount, ids, custom = null) {
     if (!Number.isSafeInteger(amount) || amount <= 0 || !ids.length || new Set(ids).size !== ids.length) throw Error('Nhập số tiền nguyên dương và chọn ít nhất một người.');
+    if (custom !== null) {
+      if (!Array.isArray(custom) || custom.length !== ids.length || new Set(custom.map(s=>s.id)).size !== ids.length || custom.some(s=>!ids.includes(s.id) || !Number.isSafeInteger(s.amount) || s.amount < 0)) throw Error('Nhập số tiền nguyên không âm cho đúng từng người tham gia.');
+      const total=custom.reduce((sum,s)=>sum+s.amount,0);
+      if (!Number.isSafeInteger(total) || total !== amount) throw Error('Tổng phần chia phải bằng tổng tiền bill.');
+      return ids.map(id=>({id,amount:custom.find(s=>s.id===id).amount}));
+    }
     return ids.map((id, i) => ({ id, amount: Math.floor(amount / ids.length) + (i < amount % ids.length ? 1 : 0) }));
   }
   function balances(bills, payments, count) {
     const result = Array(count).fill(0);
-    bills.filter(b => b.source === 'personal').forEach(b => { result[b.payer] += b.amount; split(b.amount, b.ids).forEach(s => result[s.id] -= s.amount); });
+    bills.filter(b => b.source === 'personal').forEach(b => { result[b.payer] += b.amount; split(b.amount, b.ids, b.shares).forEach(s => result[s.id] -= s.amount); });
     payments.filter(p => p.status === 'confirmed').forEach(p => { result[p.from] += p.amount; result[p.to] -= p.amount; });
     return result;
   }
@@ -19,7 +25,7 @@
   function directTransfers(bills, payments, count) {
     const pairs = Array.from({length:count}, () => Array(count).fill(0));
     bills.filter(b => b.source === 'personal').forEach(b => {
-      split(b.amount,b.ids).forEach(s => { if(s.id !== b.payer){pairs[s.id][b.payer]+=s.amount;pairs[b.payer][s.id]-=s.amount;} });
+      split(b.amount,b.ids,b.shares).forEach(s => { if(s.id !== b.payer){pairs[s.id][b.payer]+=s.amount;pairs[b.payer][s.id]-=s.amount;} });
     });
     payments.filter(p=>p.status==='confirmed').forEach(p=>{pairs[p.from][p.to]-=p.amount;pairs[p.to][p.from]+=p.amount;});
     const result=[];
@@ -50,7 +56,7 @@
   function explanation(bills,payments,id) {
     const rows=[];
     bills.filter(b=>b.source==='personal').forEach(b=>{
-      const share=split(b.amount,b.ids).find(s=>s.id===id)?.amount||0;
+      const share=split(b.amount,b.ids,b.shares).find(s=>s.id===id)?.amount||0;
       const paid=b.payer===id?b.amount:0;
       if(share||paid)rows.push({kind:'bill',id:b.id,paid,share,amount:paid-share});
     });

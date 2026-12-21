@@ -23,8 +23,10 @@ for (const file of ['flows.js', 'app.js', 'groups.js']) {
 }
 vm.runInContext(`
   bills=[]; deposits=0; refunded=0;
+  let customInputs=[],selectedIds=names.map((_,i)=>i);
   const form={
-    querySelectorAll: () => names.map((_, i) => ({value:String(i)})),
+    querySelectorAll: selector => selector==='[data-share-id]'?customInputs:selectedIds.map(i=>({value:String(i)})),
+    splitMode:{value:'equal'},
     elements:{namedItem:()=>({value:'Cả nhóm ăn tối'})},
     amount:{value:'300000'}, source:{value:'advance'}, payer:{value:'1'},
   };
@@ -64,6 +66,25 @@ vm.runInContext(`
   form.source.value='advance';submit();
   assert.equal(draft,null);
   assert.match($('#bill-error').textContent,/chia tiền cá nhân/);
+
+  bills=[];draft=null;selectedIds=[0,1,2];form.amount.value='135000';form.source.value='personal';form.payer.value='0';form.splitMode.value='manual';
+  customInputs=[30000,45000,60000].map((n,i)=>({dataset:{shareId:String(i)},value:String(n)}));
+  submit();
+  assert.equal(draft.shares[1].amount,45000);
+  actions['save-bill']();
+  assert.equal(Money.personalDebts(bills,payments,names.length,1).owe,45000);
+  billDetail(bills[0].id);
+  assert.match($('#sheet-content').innerHTML,/Nhập tiền từng người/);
+  assert.match($('#sheet-content').innerHTML,/60.000 ₫/);
+  customInputs[2].value='50000';submit();
+  assert.equal(draft,null);
+  assert.equal(bills.length,1);
+  assert.match($('#bill-error').textContent,/Tổng phần chia/);
+  selectedIds=[0,1];form.amount.value='75000';submit();
+  assert.equal(draft.shares.length,2);
+  assert.equal(draft.shares[1].amount,45000);
+  form.splitMode.value='equal';draft=null;submit();
+  assert.equal(draft.shares,null);
 
 `, context);
 console.log('Passed: personal advances with empty fund, direct cash guard, refund cash guard and duplicate protection.');

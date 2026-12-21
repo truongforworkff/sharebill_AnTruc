@@ -1,6 +1,6 @@
 # Đặc tả yêu cầu chức năng Share Bill
 
-Phiên bản 0.8 · Ngày 21 tháng 12 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
+Phiên bản 0.9 · Ngày 21 tháng 12 năm 2026 · Phạm vi bắt buộc đã cập nhật, chi tiết nghiệp vụ còn cần chốt
 
 Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. Tài liệu được chia thành các phân hệ độc lập để bổ sung chức năng mà vẫn theo dõi được tác động đến quy tắc, dữ liệu và nghiệm thu. Mỗi yêu cầu có một mã cố định; phiên bản này bổ sung phạm vi bắt buộc theo xác nhận của chủ sản phẩm. Bản thiết kế HTML dùng để duyệt trải nghiệm, không phải ứng dụng vận hành thật.
 
@@ -24,7 +24,7 @@ Share Bill quản lý chia tiền, công nợ và quỹ chung cho nhóm bạn. T
 | M01–M11 | Phân hệ chức năng; bổ sung phân hệ mới bằng mã tiếp theo |
 | FR01–FR20 | Yêu cầu chức năng; giữ mã cũ khi đổi vị trí hoặc đổi tên |
 | BR01–BR18 | Quy tắc nghiệp vụ dùng chung |
-| AT01–AT57 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
+| AT01–AT61 | Tình huống nghiệm thu; chưa phải kết quả kiểm thử đã chạy |
 | Q01–Q15 | Câu hỏi chưa có quyết định |
 
 Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. “Bắt buộc” nghĩa là phải có trong sản phẩm, không phải đã triển khai hoặc đã chốt mọi quy tắc. FR14–FR19 và các chức năng nền tảng là bắt buộc; FR04 tự đọc tiền từ ảnh và tính phần chia ngay đã được xác nhận ngày 12/11/2026; cách tích hợp ngân hàng ở FR13 vẫn cần quyết định kỹ thuật/phạm vi cụ thể. Các mốc triển khai chưa được ấn định. Ý tưởng khảo sát về người đến muộn, được mời hoặc chia quỹ khi rời nhóm không tự trở thành yêu cầu đã duyệt.
@@ -41,6 +41,7 @@ Tách hai trạng thái: phạm vi chức năng và mức duyệt chi tiết. �
 | 0.6 | Trang chủ là danh sách nhóm; nút Tạo nhóm ở giữa thanh điều hướng; các mục tiền nằm trong chi tiết nhóm; AT51 |
 | 0.7 | Thêm M11 / FR20 chat nhóm; phân quyền gửi/xem, lưu tin độc lập với sổ tiền; AT52–54 |
 | 0.8 | Hiện số tiền cộng dồn của mọi thành viên ngay trong nhóm; bỏ tab Công nợ riêng; quỹ tùy chọn theo nhóm, nhóm không quỹ chia tiền cá nhân cả khi đủ người; AT55–57 |
+| 0.9 | Thêm bill ở đầu màn nhóm; chọn chia đều hoặc nhập tiền từng người; giữ phần chia khi ghi sổ/xem lịch sử; AT58–61 |
 
 ## 2 Tổng quan và phạm vi
 
@@ -170,18 +171,21 @@ Luồng liên kết chính: M01 xác định thành viên → M02 ghi bill → M
 
 **Mục tiêu:** Xác định ai chịu chi phí và khoản chi thuộc quỹ hay công nợ cá nhân.
 
-**Tình trạng phạm vi:** Chọn người và điều kiện dùng quỹ đã xác nhận. Cách chia đều, chia riêng và xử lý số lẻ đang đề xuất.
+**Tình trạng phạm vi:** Đã xác nhận chọn chia đều hoặc nhập số tiền từng người (21/12/2026). Điều kiện dùng quỹ giữ nguyên. Phân bổ theo từng món tự động, trọng số hoặc phần trăm chưa được yêu cầu.
 
 | Mã yêu cầu | Chức năng | Trạng thái |
 | --- | --- | --- |
 | FR05 | Chia tiền | Bắt buộc; chi tiết cần chốt |
 
 **Hành vi bắt buộc:**
-- **FR05:** Tích người tham gia, xem từng phần và tổng trước khi chốt; áp dụng BR01–BR05.
+- **FR05:** Tích người tham gia; chọn Chia đều (mặc định) hoặc Nhập tiền từng người. Chia đều tự phân bổ tiền và đồng lẻ. Chia thủ công cho nhập số nguyên VND không âm cho từng người được chọn; tổng các phần phải bằng tổng bill. Hiển thị Đã nhập, Còn thiếu/Vượt hoặc Khớp tổng bill; không lưu nếu thiếu người, sai tổng hoặc giá trị không hợp lệ.
+- Khi đổi người, tổng bill hoặc cách chia, cập nhật phần xem trước. Nhập tay được giữ khi đổi qua lại cách chia và khi lưu lỗi; người bỏ chọn không được tính vào tổng hay bản ghi. Bill đã chốt lưu phần tiền theo Membership ID, không tính lại thành chia đều khi mở lịch sử, xem khách, xem bảng kê hoặc thanh toán.
+- Ví dụ bill nước 135.000đ: Bạn 30.000đ, Huy 45.000đ, Bình 60.000đ. Bạn trả trước thì Huy nợ Bạn 45.000đ, Bình nợ Bạn 60.000đ. Khoản được cộng dồn với bill cũ và trừ khi thanh toán xác nhận.
+- Nhóm bật quỹ và đủ người vẫn áp dụng BR04–BR05; phần nhập theo người chỉ để minh bạch chi phí, không tạo thêm nợ cá nhân. OCR hiện đọc tổng tiền, không tự nhận từng món và người gọi món.
 
 **Dữ liệu đầu vào:** Tổng tiền, tập thành viên của sự kiện, người tham gia và nguồn tiền thực trả.
 
-**Luồng chính:** Tích người tham gia → xác định đủ nhóm hay một phần nhóm → xem phần tiền từng người → xác nhận phân bổ.
+**Luồng chính:** Tích người tham gia → xác định quy tắc quỹ/cá nhân → chọn chia đều hoặc nhập tiền từng người → kiểm tra tổng phần chia → xác nhận bill.
 
 **Kết quả:** Tổng phần chia bằng tổng bill; đủ người và nhóm bật quỹ chuyển sang M04, các trường hợp còn lại chuyển sang M05.
 
@@ -371,9 +375,9 @@ Người nhận đăng ký/đăng nhập sau bằng link riêng sẽ liên kết
 
 Các mã BR được giữ từ phiên bản 0.1. Phân hệ chỉ tham chiếu quy tắc; khi thay đổi một BR cần rà soát mọi phân hệ liên quan. Những lựa chọn chưa được duyệt vẫn là đề xuất.
 
-### BR01 Tiền và chia đều
+### BR01 Tiền và cách chia
 
-Lưu tiền bằng số nguyên VND dương, không dùng số thực. Tổng phần chia phải bằng tổng hóa đơn. Với 100.000đ chia 3, phân bổ 33.334đ, 33.333đ, 33.333đ theo thứ tự thành viên được lưu trong nhóm. Hiển thị phần chênh 1đ trước khi lưu. Giới hạn đề xuất mỗi giao dịch là 1.000.000.000đ; server phải kiểm tra lại giới hạn.
+Tổng bill là số nguyên VND dương, không dùng số thực. Phần nhập tay của mỗi người là số nguyên không âm (cho phép 0đ), phải có đúng các ID người tham gia, không thiếu/trùng/ngoài danh sách. Tổng phần chia phải bằng tổng hóa đơn; không tự sửa giá trị nhập tay để làm khớp. Với chế độ chia đều, 100.000đ chia 3, phân bổ 33.334đ, 33.333đ, 33.333đ theo thứ tự thành viên được lưu trong nhóm. Hiển thị phần chênh 1đ trước khi lưu. Giới hạn đề xuất mỗi giao dịch là 1.000.000.000đ; server phải kiểm tra lại giới hạn.
 
 ### BR02 Xác định đủ nhóm
 
@@ -454,7 +458,7 @@ Chỉ nhắc người đã đồng ý nhận thông báo và còn nghĩa vụ ph
 | User | ID, tên hiển thị, danh tính đăng nhập |
 | Group | ID, tên, tiền tệ VND, người tạo, thủ quỹ/người quản lý, fundEnabled (có dùng quỹ), phiên bản dữ liệu |
 | Membership | ID bất biến, Group ID, tên hiển thị, User ID có thể rỗng, vai trò, thời điểm vào/rời, lịch sử liên kết; duy nhất Group ID + User ID khi đã liên kết |
-| Expense | ID, nhóm, tên, thời điểm, số tiền nguyên, người trả hoặc quỹ, tập thành viên của sự kiện, người tham gia, các phần chia, người tạo |
+| Expense | ID, nhóm, tên, thời điểm, số tiền nguyên, người trả hoặc quỹ, tập thành viên của sự kiện, người tham gia, cách chia (đều/nhập tay), phần tiền theo Membership ID, người tạo |
 | Payment request | ID, loại, người gửi, người nhận, số tiền, trạng thái, người và thời gian xác nhận hoặc lý do từ chối |
 | Evidence | ID, bản ghi liên quan, vị trí tệp riêng tư, loại tệp, kích thước, người tải lên |
 | Ledger entry | ID, nguồn phát sinh, các khoản tăng giảm, người tạo, thời gian, liên kết bản ghi đảo |
@@ -543,16 +547,20 @@ Không lấy số dư nhập trực tiếp làm nguồn sự thật. Có thể l
 | AT55 | Mở nhóm có nhiều bill, một người vừa cần trả vừa cần thu; có thanh toán một phần chờ/xác nhận | Mọi thành viên có hai tổng riêng ngay tại nhóm, cộng dồn toàn bộ lịch sử sau đối trừ từng cặp; chờ không giảm, xác nhận mới giảm; tên trùng tách theo ID; nhóm khác không ảnh hưởng |
 | AT56 | Tạo nhóm không bật quỹ, ghi bill đủ tất cả người | Không có tab/thẻ/nút nộp quỹ hoặc nguồn chi quỹ; bill tạo công nợ cá nhân theo phần chia, không ghi khoản quỹ cần hoàn |
 | AT57 | Nhóm bật quỹ nhưng số dư 0đ; tải dữ liệu cũ chưa có fundEnabled | Vẫn hiện phần Quỹ ở nhóm bật quỹ; nhóm cũ giữ quy tắc quỹ trước đây, không đổi phân loại bill/lịch sử; lựa chọn của nhóm mới được lưu và giữ khi chuyển nhóm/mở lại Flutter |
+| AT58 | Bill 135.000đ chia 30.000/45.000/60.000đ, người chịu 30.000đ trả trước | Ghi đúng hai khoản cần thu 45.000đ và 60.000đ; cộng vào sổ nhóm và tổng hợp theo người |
+| AT59 | Nhập thiếu, vượt tổng, số âm, số lẻ, thiếu người hoặc ID ngoài danh sách | Chặn ghi sổ, giữ form và báo lỗi; phần 0đ hợp lệ khi các phần còn lại đủ tổng |
+| AT60 | Đổi tổng/người tham gia, chuyển chia đều ↔ nhập tay, quay lại sửa từ xem trước | Chỉ tính người đang chọn; giữ số nhập tay, không tự phân bổ phần chênh; chia đều vẫn xử lý đồng lẻ đúng |
+| AT61 | Mở lại dữ liệu, xác nhận bill quỹ, xem lịch sử/khách/bảng kê và trả nợ từng phần | Giữ đúng phần chia gốc ở mọi nơi; dữ liệu cũ thiếu phần riêng vẫn chia đều; chuyển khoản chờ chưa trừ nợ, xác nhận mới trừ |
 
 ## 8 Câu hỏi và quyết định còn mở
 
-Các chi tiết Q01–Q15 hiện còn cần chốt; chức năng liên quan vẫn bắt buộc nếu đã được xác nhận ở mục 2.1. Khi có câu trả lời, giữ mã Q và ghi quyết định, ngày xác nhận, yêu cầu FR cùng quy tắc BR bị ảnh hưởng. Không xóa câu hỏi đã giải quyết khỏi lịch sử.
+Các câu hỏi chưa có quyết định trong Q01–Q15 còn cần chốt (Q03 và Q09 đã có quyết định); chức năng liên quan vẫn bắt buộc nếu đã được xác nhận ở mục 2.1. Khi có câu trả lời, giữ mã Q và ghi quyết định, ngày xác nhận, yêu cầu FR cùng quy tắc BR bị ảnh hưởng. Không xóa câu hỏi đã giải quyết khỏi lịch sử.
 
 | ID | Câu hỏi cần thống nhất | Đề xuất hiện tại chưa được duyệt |
 | --- | --- | --- |
 | Q01 | Xác thực bill ngân hàng nghĩa là người nhận xác nhận hay đối soát giao dịch tự động? | Người nhận hoặc thủ quỹ xác nhận trước; tích hợp ngân hàng là yêu cầu riêng |
 | Q02 | Đủ người tham gia nhưng quỹ thiếu thì xử lý thế nào? | Đã chốt cách sửa 12/11/2026: thành viên ứng trước vẫn được ghi nhận; chi trực tiếp cần đủ quỹ khả dụng, hoàn ứng cần đủ tiền thực có. Không tự chia phần thiếu thành nợ cá nhân (BR06, AT50) |
-| Q03 | Mọi khoản đều chia đều hay cần phần riêng, theo món hoặc trọng số? | Chia đều trong phạm vi đầu tiên |
+| Q03 | Mọi khoản đều chia đều hay cần phần riêng, theo món hoặc trọng số? | Đã chốt 21/12/2026: chia đều hoặc nhập số tiền từng người. Theo món tự động/trọng số/phần trăm chưa thuộc phạm vi đã chốt |
 | Q04 | Nộp quỹ theo đợt bằng nhau hay mỗi người tự chọn số tiền? | Ghi nhận số thực nộp, chưa áp dụng hạn mức theo đợt |
 | Q05 | Ai được thêm, duyệt và sửa khoản chi? Thủ quỹ tự nộp thì ai duyệt? | Thành viên thêm; thủ quỹ duyệt tiền quỹ; người nhận duyệt trả nợ; cần quy tắc duyệt độc lập cho thủ quỹ |
 | Q06 | Tiền quỹ nằm ở tài khoản của một thủ quỹ hay nhiều người giữ? | Một thủ quỹ, một quỹ VND mỗi nhóm |
@@ -598,10 +606,11 @@ FR14–FR19 đã chuyển vào phạm vi bắt buộc theo xác nhận của ch�
 
 ## 10 Đối chiếu đặc tả và bản mẫu HTML
 
-Bản HTML 0.8 minh họa một tài khoản trong 3 nhóm gồm 6, 8 và 10 người; tải lại đặt lại dữ liệu. Cài đặt, biểu quyết, lời mời và thông báo đều mô phỏng trên thiết bị đang xem. Không coi các nút mô phỏng là cơ chế xác thực hoặc bằng chứng đã chuyển tiền.
+Bản HTML 0.9 minh họa một tài khoản trong 3 nhóm gồm 6, 8 và 10 người; tải lại đặt lại dữ liệu. Cài đặt, biểu quyết, lời mời và thông báo đều mô phỏng trên thiết bị đang xem. Không coi các nút mô phỏng là cơ chế xác thực hoặc bằng chứng đã chuyển tiền.
 
 | Chức năng | Điểm truy cập trong giao diện | Mức thể hiện |
 | --- | --- | --- |
+| FR05 Chia bill | Trong nhóm → Thêm bill → Cách chia | Chia đều hoặc số tiền từng người; đối chiếu tổng và lưu đúng phần chia |
 | FR02 Nhiều nhóm | Trang chủ → chọn nhóm | 3 nhóm đã tham gia, chuyển nhóm và giữ dữ liệu riêng trong phiên |
 | FR07 Công nợ từng người | Mở nhóm → xem/mở từng thành viên; hoặc Với từng người → chọn người | Hai tổng riêng, tổng hợp mọi nhóm theo User ID, chi tiết nhóm và chênh lệch |
 | FR14 Chốt kỳ | Nhóm → Chốt tiền | Tổng kết, chặn khoản chờ/phản hồi, bản chốt lịch sử, chuyển số dư |

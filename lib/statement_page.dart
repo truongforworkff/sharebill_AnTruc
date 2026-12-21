@@ -103,7 +103,7 @@ class _StatementPageState extends State<StatementPage> {
                       ),
                       if (e.note.isNotEmpty) ListTile(title: Text(e.note)),
                       if (e.kind == EntryKind.expense)
-                        ...splitEqually(e.amount, e.participants).entries.map(
+                        ...e.shares.entries.map(
                           (s) => ListTile(
                             title: Text(g.memberName(s.key)),
                             trailing: Text(money(s.value)),

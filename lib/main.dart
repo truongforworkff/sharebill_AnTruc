@@ -339,7 +339,9 @@ class _HomePageState extends State<HomePage> {
         ),
         if (e.note.isNotEmpty) ListTile(title: Text(e.note)),
         if (e.kind == EntryKind.expense)
-          ...splitEqually(e.amount, e.participants).entries.map(
+          Text(e.customShares == null ? 'Chia đều' : 'Nhập tiền từng người'),
+        if (e.kind == EntryKind.expense)
+          ...e.shares.entries.map(
             (s) => ListTile(
               dense: true,
               title: Text(group!.memberName(s.key)),
@@ -1009,6 +1011,17 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: expense,
+                            icon: const Icon(Icons.add),
+                            label: const Text('Thêm bill'),
+                          ),
+                          const Text(
+                            'Chia đều hoặc nhập tiền từng người',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 12),
+                          ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(
@@ -1023,11 +1036,6 @@ class _HomePageState extends State<HomePage> {
                             ),
                             totals(g, actor!),
                             const SizedBox(height: 12),
-                            FilledButton.icon(
-                              onPressed: expense,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Thêm bill'),
-                            ),
                             ...memberBalanceWidgets(g),
                             if (g.fundEnabled)
                               Card(

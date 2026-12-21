@@ -172,6 +172,12 @@ class _ExpensePageState extends State<ExpensePage> {
   final id = newId();
   late Set<String> selected;
   late String payer;
+  bool manualSplit = false;
+  final shareControllers = <String, TextEditingController>{};
+  Map<String, int> get manualShares => {
+    for (final id in selected)
+      id: int.tryParse(shareControllers[id]!.text) ?? -1,
+  };
   String? evidence, error;
   bool busy = false;
   bool reading = false, picking = false;
@@ -186,6 +192,9 @@ class _ExpensePageState extends State<ExpensePage> {
     super.initState();
     selected = widget.group.members.map((m) => m.id).toSet();
     payer = widget.group.fundEnabled ? fundId : widget.actor;
+    for (final member in widget.group.members) {
+      shareControllers[member.id] = TextEditingController();
+    }
     evidence = widget.recoveredEvidence;
     if (evidence != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -223,7 +232,9 @@ class _ExpensePageState extends State<ExpensePage> {
         } else if (result.automaticAmount case final int value) {
           amount.text = value.toString();
           amountFromImage = value;
-          scanMessage = 'Đã đọc ${money(value)} · Đã tính phần chia';
+          scanMessage = manualSplit
+              ? 'Đã đọc ${money(value)} · Kiểm tra các phần tiền đã nhập.'
+              : 'Đã đọc ${money(value)} · Đã tính phần chia';
         } else if (result.foreignCurrency) {
           scanMessage =
               'Ảnh có ngoại tệ. Hãy nhập số tiền VND cần chia; app chưa tự quy đổi.';
@@ -253,6 +264,9 @@ class _ExpensePageState extends State<ExpensePage> {
     title.dispose();
     note.dispose();
     amount.dispose();
+    for (final controller in shareControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -274,6 +288,7 @@ class _ExpensePageState extends State<ExpensePage> {
           amount: value,
           payer: payer,
           participants: selected.toList(),
+          customShares: manualSplit ? manualShares : null,
           evidence: evidence,
         ),
       );
@@ -301,8 +316,12 @@ class _ExpensePageState extends State<ExpensePage> {
     final shares = value > 0 && value <= maxAmount && ordered.isNotEmpty
         ? splitEqually(value, ordered)
         : <String, int>{};
+    final entered = manualShares.values
+        .where((n) => n >= 0)
+        .fold<int>(0, (sum, n) => sum + n);
+    final difference = value - entered;
     return Scaffold(
-      appBar: AppBar(title: const Text('Thêm khoản chi')),
+      appBar: AppBar(title: const Text('Thêm bill')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
@@ -367,7 +386,27 @@ class _ExpensePageState extends State<ExpensePage> {
                     }
                   }),
                 ),
-                if (shares.isNotEmpty)
+                const SizedBox(height: 16),
+                Text(
+                  'Cách chia',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Chia đều'),
+                      selected: !manualSplit,
+                      onSelected: (_) => setState(() => manualSplit = false),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Nhập tiền từng người'),
+                      selected: manualSplit,
+                      onSelected: (_) => setState(() => manualSplit = true),
+                    ),
+                  ],
+                ),
+                if (!manualSplit && shares.isNotEmpty)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -459,6 +498,43 @@ class _ExpensePageState extends State<ExpensePage> {
                       )
                       .toList(),
                 ),
+                if (manualSplit) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Nhập phần của mỗi người, gồm cả phí/giảm giá đã phân bổ. Có thể nhập 0đ.',
+                  ),
+                  for (final (index, member) in widget.group.members.indexed)
+                    if (selected.contains(member.id))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: TextField(
+                          key: ValueKey('share-${member.id}'),
+                          controller: shareControllers[member.id],
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText:
+                                'Phần tiền ${member.name} (người ${index + 1})',
+                            suffixText: 'đ',
+                            hintText: 'Ví dụ 45000',
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                  const SizedBox(height: 12),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      'Đã nhập ${money(entered)} / ${money(value)}\n${difference > 0
+                          ? 'Còn thiếu ${money(difference)}'
+                          : difference < 0
+                          ? 'Vượt ${money(-difference)}'
+                          : selected.isEmpty || manualShares.values.any((n) => n < 0)
+                          ? 'Nhập số tiền hợp lệ cho từng người.'
+                          : 'Khớp tổng bill'}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Card(
                   color: useFund
@@ -471,7 +547,7 @@ class _ExpensePageState extends State<ExpensePage> {
                           ? payer == fundId
                                 ? 'Đủ nhóm • Chi trực tiếp từ quỹ\nKhả dụng: ${money(widget.group.balances.available)}'
                                 : 'Đủ nhóm • ${widget.group.memberName(payer)} ứng trước\nQuỹ ghi khoản cần hoàn, kể cả khi chưa đủ tiền.'
-                          : 'Chia đều cho người tham gia\nKhoản chưa trả được cộng dồn trong nhóm.',
+                          : '${manualSplit ? 'Chia theo số tiền đã nhập' : 'Chia đều cho người tham gia'}\nKhoản chưa trả được cộng dồn trong nhóm.',
                     ),
                   ),
                 ),
@@ -512,7 +588,7 @@ class _ExpensePageState extends State<ExpensePage> {
                     padding: EdgeInsets.only(top: 12),
                     child: Text('Khoản chi này sẽ chờ thủ quỹ xác nhận.'),
                   ),
-                if (shares.isNotEmpty) ...[
+                if (!manualSplit && shares.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
                     useFund

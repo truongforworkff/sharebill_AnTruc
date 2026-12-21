@@ -79,3 +79,14 @@ body[data-view=chat] main{padding:0}
 .fund-choice{display:flex;align-items:flex-start;gap:12px;margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .fund-choice input{width:20px;height:20px;accent-color:var(--green)}
 .fund-choice small{display:block;margin-top:5px;color:var(--muted);line-height:1.5}
+
+.group-add-bill{width:100%;margin:0 0 18px;flex-wrap:wrap;gap:8px}
+.group-add-bill small{font-size:10px;font-weight:400;opacity:.85}
+.manual-share-row{display:flex;align-items:center;gap:8px;margin:10px 0}
+.manual-share-row[hidden]{display:none}
+.manual-share-row>span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;overflow-wrap:anywhere}
+.manual-share-row .avatar{width:28px;height:28px;flex-shrink:0}
+.manual-share-row input{width:120px;min-width:0;margin:0;text-align:right}
+#split-hint{flex-wrap:wrap;gap:8px;line-height:1.6}
+#split-hint>span>strong{font-size:14px}
+#split-hint small{font-size:10px;font-weight:400}
